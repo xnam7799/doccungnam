@@ -35,8 +35,21 @@ button{font:inherit;color:inherit}
 .promo{display:block;text-decoration:none;color:#fff;background:linear-gradient(90deg,#c7321f,#ff4f3a 45%,#e3a948);font-weight:700;font-size:15px;line-height:1.35;text-align:center;padding:9px 16px}
 .promo .in{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px}
 .promo .new{background:#2d2622;color:#ffe7a8;border-radius:999px;padding:2px 10px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase}
-.promo .go{background:#fff;color:#c7321f;border-radius:999px;padding:4px 14px;font-weight:800;box-shadow:0 2px 0 rgba(0,0,0,.25);transition:transform .15s}
-.promo:hover .go{transform:translateX(3px)}
+.promo .go{position:relative;overflow:hidden;background:#ffe24a;color:#2d2622;border:2px solid #2d2622;border-radius:999px;padding:6px 20px;font-size:16px;font-weight:800;box-shadow:3px 3px 0 #2d2622;animation:goPulse 1.8s ease-in-out infinite;transition:transform .15s}
+.promo .go::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);transform:skewX(-20deg);animation:goShine 2.6s ease-in-out infinite}
+.promo:hover .go{transform:translateX(3px) scale(1.04)}
+@keyframes goPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes goShine{0%,55%{left:-60%}100%{left:130%}}
+/* nút nổi góc dưới + nút trong phần đầu trang → trang Vyro */
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:45;display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:#fff;background:linear-gradient(90deg,#c7321f,#ff4f3a);border:2.5px solid #2d2622;border-radius:999px;padding:12px 20px;font-weight:800;font-size:16px;box-shadow:4px 4px 0 #2d2622;animation:fabRing 2.2s infinite}
+.fab b{background:#ffe24a;color:#2d2622;border-radius:999px;padding:2px 10px}
+.fab:hover{transform:translate(-1px,-1px)}
+@keyframes fabRing{0%{box-shadow:4px 4px 0 #2d2622,0 0 0 0 rgba(255,79,58,.55)}70%{box-shadow:4px 4px 0 #2d2622,0 0 0 16px rgba(255,79,58,0)}100%{box-shadow:4px 4px 0 #2d2622,0 0 0 0 rgba(255,79,58,0)}}
+.btn.hot{background:linear-gradient(90deg,#c7321f,#ff4f3a);color:#fff;border-color:#2d2622;box-shadow:3px 3px 0 #2d2622}
+body.dlg-open .fab{display:none}
+.fab{white-space:nowrap}
+@media(max-width:600px){.fab{font-size:15px;padding:9px 16px;gap:6px;left:50%;right:auto;transform:translateX(-50%)}.fab:hover{transform:translateX(-50%)}.fab b{padding:1px 8px}.fab .lg{display:none}body{padding-bottom:76px}}
+@media(prefers-reduced-motion:reduce){.promo .go,.promo .go::after,.fab{animation:none}}
 @media(max-width:600px){.promo{font-size:14px;padding:8px 10px}.promo .txt{flex-basis:100%}}
 /* nav */
 nav{position:fixed;top:0;left:0;right:0;z-index:40;padding-top:env(safe-area-inset-top);background:rgba(251,244,230,.92);backdrop-filter:blur(8px);border-bottom:1.5px solid var(--line)}
@@ -186,7 +199,7 @@ dialog::backdrop{background:rgba(45,38,34,.55);backdrop-filter:blur(3px)}
 <div>
 <h1>Tủ sách <em>của Nam</em></h1>
 <p>Mỗi cuốn sách là một câu chuyện Nam muốn chia sẻ, kèm tranh vẽ tay. Tìm một cuốn, đọc vài dòng giới thiệu, rồi xem review trên TikTok nhé.</p>
-<div class="cta"><a class="btn pri" href="#tu-sach">Vào tủ sách</a><button class="btn" id="rand" type="button">Hôm nay đọc gì?</button></div>
+<div class="cta"><a class="btn pri" href="#tu-sach">Vào tủ sách</a><button class="btn" id="rand" type="button">Hôm nay đọc gì?</button><a class="btn hot" href="vyro.html" data-goatcounter-click="nut-vyro-dau-trang-chinh">💸 Kiếm tiền từ video ngắn</a></div>
 <div class="nums" id="nums"></div>
 </div>
 <div class="art" aria-hidden="true">
@@ -298,6 +311,7 @@ dialog::backdrop{background:rgba(45,38,34,.55);backdrop-filter:blur(3px)}
 
 <footer><div class="wrap">Đọc cùng Nam · Review sách, minh họa tự vẽ. Ảnh bìa sách thuộc nhà xuất bản và tác giả, dùng để giới thiệu sách. Cập nhật 12/12/2026.</div></footer>
 
+<a class="fab" href="vyro.html" data-goatcounter-click="nut-vyro-noi-goc-duoi">💸 Kiếm tiền<span class="lg"> từ video ngắn</span> <b>Xem ngay →</b></a>
 <dialog id="dlg" aria-labelledby="dt"><div class="md" id="md"></div></dialog>
 <div class="toast" id="toast" role="status"></div>
 
