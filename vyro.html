@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vyro – đăng video ngắn, nhận tiền theo view | Đọc cùng Nam</title>
+<meta name="description" content="Vyro là nền tảng mới do Beast Industries (công ty của MrBeast) xây dựng: làm video ngắn cho các chiến dịch, đăng TikTok/Reels/Shorts và được trả theo lượt xem.">
+<meta property="og:title" content="Vyro – nền tảng trả tiền cho video ngắn của nhà MrBeast"><meta property="og:description" content="Cắt clip hoặc quay video UGC, đăng TikTok/Reels/Shorts, nhận tiền theo view. Đăng ký miễn phí."><meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='8' y='10' width='14' height='46' rx='3' fill='%236f9a7a'/%3E%3Crect x='25' y='16' width='12' height='40' rx='3' fill='%23c96f5a'/%3E%3Crect x='40' y='12' width='14' height='44' rx='3' fill='%23e3a948'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbf4e6;--paper:#fffaf0;--ink:#2d2622;--mut:#6f645b;--line:#e8dcc6;--sage:#5f8f6c;--sage-d:#3f6b4d;--plum:#8e5a8a;--lamp:#e3a948;--coral:#c96f5a;--hot:#ff4f3a;--hot-d:#c7321f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Mali,"Be Vietnam Pro",cursive;font-weight:700;line-height:1.15;text-wrap:balance;margin:0}
+a{color:var(--sage-d)}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(5vw,18px)}
+.top{position:sticky;top:0;z-index:10;background:rgba(251,244,230,.93);backdrop-filter:blur(8px);border-bottom:1.5px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px}
+.back{text-decoration:none;color:var(--ink);font-weight:700;font-family:Mali;font-size:17px}
+.mini{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:#fff;background:var(--hot);padding:8px 16px;border-radius:999px;font-weight:700;font-size:14.5px;box-shadow:0 3px 0 var(--hot-d);white-space:nowrap}
+.hero{padding:clamp(34px,6vw,70px) 0 clamp(26px,4vw,40px);text-align:center}
+.tag{display:inline-flex;gap:8px;align-items:center;background:#2d2622;color:#ffe7a8;font-weight:700;font-size:13.5px;letter-spacing:.06em;text-transform:uppercase;padding:6px 14px;border-radius:999px}
+.tag i{width:8px;height:8px;border-radius:50%;background:var(--hot);box-shadow:0 0 0 0 rgba(255,79,58,.6);animation:ping 1.6s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 9px rgba(255,79,58,0)}100%{box-shadow:0 0 0 0 rgba(255,79,58,0)}}
+.hero h1{font-size:clamp(34px,6.2vw,60px);margin:18px auto 16px;max-width:17ch}
+.hero h1 em{font-style:normal;color:var(--hot-d);background:linear-gradient(transparent 62%,#ffd98a 62%)}
+.hero p{font-size:clamp(17px,2.2vw,20px);color:var(--mut);max-width:44ch;margin:0 auto 28px}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:62px;padding:0 34px;border-radius:999px;background:var(--hot);color:#fff;text-decoration:none;font-weight:800;font-size:clamp(18px,2.4vw,21px);border:2.5px solid var(--ink);box-shadow:5px 5px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.cta:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
+.cta:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+.cta .ar{transition:transform .2s}.cta:hover .ar{transform:translateX(4px)}
+.under{display:block;margin-top:14px;font-size:14px;color:var(--mut)}
+.plat{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:26px 0 0}
+.plat span{background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:6px 14px;font-weight:700;font-size:15px}
+section{padding:clamp(30px,5vw,54px) 0}
+h2{font-size:clamp(27px,4vw,38px);margin-bottom:22px;text-align:center}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;counter-reset:s}
+.step{background:var(--paper);border:2px solid var(--ink);border-radius:20px;padding:24px 22px 22px;box-shadow:4px 4px 0 var(--ink);position:relative}
+.step::before{counter-increment:s;content:counter(s);position:absolute;top:-18px;left:20px;width:38px;height:38px;border-radius:50%;background:var(--lamp);border:2px solid var(--ink);display:grid;place-items:center;font:700 19px Mali}
+.step .ic{font-size:34px;line-height:1;margin:6px 0 10px}
+.step h3{font-size:21px;margin-bottom:6px}
+.step p{margin:0;color:var(--mut);font-size:16px}
+.note{background:#fff3df;border:2px dashed var(--coral);border-radius:20px;padding:24px clamp(18px,4vw,32px)}
+.note h2{text-align:left;font-size:clamp(24px,3.4vw,32px);margin-bottom:14px}
+.note ul{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.note li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;align-items:start}
+.note li b{color:var(--ink)}
+.note .e{font-size:22px;line-height:1.4}
+.final{text-align:center;padding-bottom:clamp(44px,7vw,80px)}
+.final h2{margin-bottom:10px}
+.final p{color:var(--mut);margin:0 auto 26px;max-width:46ch}
+.disc{font-size:13.5px;color:var(--mut);text-align:center;margin:26px auto 0;max-width:60ch}
+footer{border-top:1.5px solid var(--line);padding:22px 0 34px;text-align:center;font-size:14.5px;color:var(--mut)}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr);gap:28px}.mini{display:none}}
+@media(prefers-reduced-motion:reduce){.tag i{animation:none}.cta,.cta .ar{transition:none}}
+:focus-visible{outline:3px solid var(--plum);outline-offset:3px}
+</style></head>
+<body>
+<div class="top"><div class="wrap">
+<a class="back" href="./">← Tủ sách của Nam</a>
+<a class="mini" href="https://app.vyro.com/login?ref=xacrmm5p" target="_blank" rel="noopener">Đăng ký Vyro →</a>
+</div></div>
+
+<main>
+<header class="hero"><div class="wrap">
+<span class="tag"><i aria-hidden="true"></i>Mới ra · Nam xem ngày 12/12/2026</span>
+<h1>Làm video ngắn, <em>được trả tiền theo view</em></h1>
+<p>MrBeast vừa có hẳn một nền tảng cho dân làm video ngắn: <b>Vyro</b>, do Beast Industries (công ty của MrBeast) xây dựng. Anh em biết chưa? 👀</p>
+<a class="cta" href="https://app.vyro.com/login?ref=xacrmm5p" target="_blank" rel="noopener">Đăng ký Vyro miễn phí <span class="ar" aria-hidden="true">→</span></a>
+<span class="under">Miễn phí · tạo tài khoản trước, có chiến dịch hợp là làm liền</span>
+<div class="plat" aria-label="Nền tảng đăng video"><span>TikTok</span><span>Instagram Reels</span><span>YouTube Shorts</span></div>
+</div></header>
+
+<section><div class="wrap">
+<h2>Cách Vyro hoạt động</h2>
+<div class="steps">
+<div class="step"><div class="ic" aria-hidden="true">📣</div><h3>Chọn chiến dịch</h3><p>Nhãn hàng hoặc nhà sáng tạo đăng chiến dịch lên Vyro. Mỗi chiến dịch có mức trả riêng.</p></div>
+<div class="step"><div class="ic" aria-hidden="true">✂️</div><h3>Làm video</h3><p>Cắt clip từ video gốc của chiến dịch, hoặc tự quay video UGC theo yêu cầu.</p></div>
+<div class="step"><div class="ic" aria-hidden="true">💸</div><h3>Đăng và nhận tiền</h3><p>Đăng lên TikTok, Reels hoặc Shorts. Video càng nhiều view, bạn càng được trả nhiều.</p></div>
+</div>
+</div></section>
+
+<section><div class="wrap">
+<div class="note">
+<h2>Nói thật trước khi bạn đăng ký</h2>
+<ul>
+<li><span class="e" aria-hidden="true">🎯</span><span>Mỗi bài cần <b>tối thiểu 5.000 view</b> mới được tính tiền.</span></li>
+<li><span class="e" aria-hidden="true">🌏</span><span>Mỗi chiến dịch tự chọn khu vực. Hôm Nam xem (12/12/2026), các chiến dịch đang mở <b>chưa nhận tài khoản Việt Nam</b>.</span></li>
+<li><span class="e" aria-hidden="true">⏱️</span><span>Đăng ký <b>miễn phí</b>, nên cứ tạo tài khoản trước. Có chiến dịch mở cho Việt Nam là bắt tay làm liền, khỏi chậm chân.</span></li>
+</ul>
+</div>
+</div></section>
+
+<section class="final"><div class="wrap">
+<h2>Giữ chỗ trước, chờ chiến dịch mở</h2>
+<p>Đăng ký miễn phí. Khi có chiến dịch hợp với bạn, bạn đã có sẵn tài khoản để làm ngay.</p>
+<a class="cta" href="https://app.vyro.com/login?ref=xacrmm5p" target="_blank" rel="noopener">Tạo tài khoản Vyro <span class="ar" aria-hidden="true">→</span></a>
+<p class="disc">Link trên có mã giới thiệu của Nam. Điều kiện, mức trả và khu vực do từng chiến dịch trên Vyro quy định và có thể thay đổi. Hãy xem kỹ trong app trước khi làm.</p>
+</div></section>
+</main>
+
+<footer><div class="wrap"><a href="./">Tủ sách của Nam</a> · Đọc cùng Nam</div></footer>
+</body></html>
