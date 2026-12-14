@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tài liệu dựng video bằng skill Claude | Đọc cùng Nam</title>
+<meta name="description" content="Tài liệu Nam ghi lại cách dựng video review sách bằng Claude Code và skill: hướng dẫn từng bước, bộ skill mẫu, giọng đọc + nhạc nền, kho phong cách hình. Sắp mở bán.">
+<meta property="og:title" content="Tài liệu dựng video bằng skill Claude – Đọc cùng Nam"><meta property="og:description" content="Cách Nam dựng video review sách bằng Claude Code mà không cần biết lập trình. Sắp mở bán."><meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='8' y='10' width='14' height='46' rx='3' fill='%236f9a7a'/%3E%3Crect x='25' y='16' width='12' height='40' rx='3' fill='%23c96f5a'/%3E%3Crect x='40' y='12' width='14' height='44' rx='3' fill='%23e3a948'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbf4e6;--paper:#fffaf0;--ink:#2d2622;--mut:#6f645b;--line:#e8dcc6;--sage:#5f8f6c;--sage-d:#3f6b4d;--plum:#8e5a8a;--lamp:#e3a948;--coral:#c96f5a;--hot:#ff4f3a;--hot-d:#c7321f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Mali,"Be Vietnam Pro",cursive;font-weight:700;line-height:1.15;text-wrap:balance;margin:0}
+a{color:var(--sage-d)}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(5vw,18px)}
+.top{position:sticky;top:0;z-index:10;background:rgba(251,244,230,.93);backdrop-filter:blur(8px);border-bottom:1.5px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px}
+.back{text-decoration:none;color:var(--ink);font-weight:700;font-family:Mali;font-size:17px}
+.mini{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:#fff;background:var(--hot);padding:8px 16px;border-radius:999px;font-weight:700;font-size:14.5px;box-shadow:0 3px 0 var(--hot-d);white-space:nowrap}
+.hero{padding:clamp(34px,6vw,70px) 0 clamp(26px,4vw,40px);text-align:center}
+.tag{display:inline-flex;gap:8px;align-items:center;background:#2d2622;color:#ffe7a8;font-weight:700;font-size:13.5px;letter-spacing:.06em;text-transform:uppercase;padding:6px 14px;border-radius:999px}
+.tag i{width:8px;height:8px;border-radius:50%;background:var(--hot);box-shadow:0 0 0 0 rgba(255,79,58,.6);animation:ping 1.6s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 9px rgba(255,79,58,0)}100%{box-shadow:0 0 0 0 rgba(255,79,58,0)}}
+.hero h1{font-size:clamp(34px,6.2vw,60px);margin:18px auto 16px;max-width:17ch}
+.hero h1 em{font-style:normal;color:var(--hot-d);background:linear-gradient(transparent 62%,#ffd98a 62%)}
+.hero p{font-size:clamp(17px,2.2vw,20px);color:var(--mut);max-width:44ch;margin:0 auto 28px}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:62px;padding:0 34px;border-radius:999px;background:var(--hot);color:#fff;text-decoration:none;font-weight:800;font-size:clamp(18px,2.4vw,21px);border:2.5px solid var(--ink);box-shadow:5px 5px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.cta:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
+.cta:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+.cta .ar{transition:transform .2s}.cta:hover .ar{transform:translateX(4px)}
+.under{display:block;margin-top:14px;font-size:14px;color:var(--mut)}
+.plat{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:26px 0 0}
+.plat span{background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:6px 14px;font-weight:700;font-size:15px}
+section{padding:clamp(30px,5vw,54px) 0}
+h2{font-size:clamp(27px,4vw,38px);margin-bottom:22px;text-align:center}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;counter-reset:s}
+.step{background:var(--paper);border:2px solid var(--ink);border-radius:20px;padding:24px 22px 22px;box-shadow:4px 4px 0 var(--ink);position:relative}
+.step::before{counter-increment:s;content:counter(s);position:absolute;top:-18px;left:20px;width:38px;height:38px;border-radius:50%;background:var(--lamp);border:2px solid var(--ink);display:grid;place-items:center;font:700 19px Mali}
+.step .ic{font-size:34px;line-height:1;margin:6px 0 10px}
+.step h3{font-size:21px;margin-bottom:6px}
+.step p{margin:0;color:var(--mut);font-size:16px}
+.note{background:#fff3df;border:2px dashed var(--coral);border-radius:20px;padding:24px clamp(18px,4vw,32px)}
+.note h2{text-align:left;font-size:clamp(24px,3.4vw,32px);margin-bottom:14px}
+.note ul{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.note li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;align-items:start}
+.note li b{color:var(--ink)}
+.note .e{font-size:22px;line-height:1.4}
+.final{text-align:center;padding-bottom:clamp(44px,7vw,80px)}
+.final h2{margin-bottom:10px}
+.final p{color:var(--mut);margin:0 auto 26px;max-width:46ch}
+.disc{font-size:13.5px;color:var(--mut);text-align:center;margin:26px auto 0;max-width:60ch}
+footer{border-top:1.5px solid var(--line);padding:22px 0 34px;text-align:center;font-size:14.5px;color:var(--mut)}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr);gap:28px}.mini{display:none}}
+@media(prefers-reduced-motion:reduce){.tag i{animation:none}.cta,.cta .ar{transition:none}}
+:focus-visible{outline:3px solid var(--plum);outline-offset:3px}
+.steps.four{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 18px}
+.price{display:inline-block;background:var(--paper);border:2px solid var(--ink);border-radius:18px;box-shadow:4px 4px 0 var(--ink);padding:14px 26px;margin:0 0 24px;font:700 clamp(24px,4vw,34px) Mali}
+.price small{display:block;font:500 14.5px "Be Vietnam Pro";color:var(--mut)}
+.who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.who div{background:var(--paper);border:1.5px solid var(--line);border-radius:18px;padding:20px 22px}
+.who h3{font-size:20px;margin-bottom:8px}.who ul{margin:0;padding-left:20px;color:var(--mut);font-size:16px}
+@media(max-width:760px){.steps.four,.who{grid-template-columns:minmax(0,1fr)}}
+</style><script data-goatcounter="https://doccungnam.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="top"><div class="wrap">
+<a class="back" href="./">← Tủ sách của Nam</a>
+<a class="mini" href="https://www.tiktok.com/@doccungnam" data-goatcounter-click="tai-lieu-nhan-tiktok-menu" target="_blank" rel="noopener">Nhắn Nam trên TikTok →</a>
+</div></div>
+
+<main>
+<header class="hero"><div class="wrap">
+<span class="tag"><i aria-hidden="true"></i>Sắp mở bán</span>
+<h1>Dựng video bằng <em>skill Claude</em></h1>
+<p>Các video review sách trên kênh <b>Đọc cùng Nam</b> đều do Nam giao việc cho Claude Code dựng, dù Nam không biết lập trình. Tài liệu này ghi lại cách làm đó.</p>
+<div class="price">Giá sẽ công bố khi mở bán</div><br>
+<a class="cta" href="https://www.tiktok.com/@doccungnam" data-goatcounter-click="tai-lieu-nhan-tiktok-dau-trang" target="_blank" rel="noopener">Nhắn Nam trên TikTok <span class="ar" aria-hidden="true">→</span></a>
+<span class="under">Tài liệu đang hoàn thiện · nhắn trước để Nam báo khi mở bán</span>
+</div></header>
+
+<section><div class="wrap">
+<h2>Trong tài liệu có gì</h2>
+<div class="steps four">
+<div class="step"><div class="ic" aria-hidden="true">🧭</div><h3>Hướng dẫn từng bước</h3><p>Cài Claude Code, cách giao việc bằng tiếng Việt, và quy trình đi từ bài review tới video hoàn chỉnh.</p></div>
+<div class="step"><div class="ic" aria-hidden="true">🧩</div><h3>Bộ skill mẫu</h3><p>Các file skill Nam đang dùng để làm video sách và cập nhật trang Tủ sách, để bạn sửa lại cho kênh của mình.</p></div>
+<div class="step"><div class="ic" aria-hidden="true">🎙️</div><h3>Giọng đọc + nhạc nền</h3><p>Cách tạo giọng đọc AI, cho máy tự nghe lại để bắt câu đọc sai, rồi ghép nhạc nền.</p></div>
+<div class="step"><div class="ic" aria-hidden="true">🎨</div><h3>Kho phong cách hình</h3><p>Các bản mô tả phong cách đã dùng cho video trên kênh, và cách tự thiết kế một phong cách mới.</p></div>
+</div>
+</div></section>
+
+<section><div class="wrap">
+<div class="who">
+<div><h3>Hợp với bạn nếu</h3><ul><li>Bạn muốn làm video giải thích hoặc review mà không lên hình.</li><li>Bạn không biết lập trình nhưng chịu khó làm theo hướng dẫn.</li><li>Bạn muốn xem một quy trình thật đang chạy, không phải lý thuyết.</li></ul></div>
+<div><h3>Chưa hợp nếu</h3><ul><li>Bạn cần video quay người thật hoặc cắt ghép phim có sẵn.</li><li>Bạn muốn bấm một nút là xong: mỗi video vẫn cần bạn xem lại và sửa.</li></ul></div>
+</div>
+</div></section>
+
+<section><div class="wrap">
+<div class="note">
+<h2>Nói thật trước khi bạn mua</h2>
+<ul>
+<li><span class="e" aria-hidden="true">💳</span><span>Bạn cần <b>tự có tài khoản Claude trả phí</b> để dùng Claude Code. Phí đó trả cho Anthropic, không nằm trong tài liệu.</span></li>
+<li><span class="e" aria-hidden="true">💻</span><span>Cần một <b>máy tính</b> (Nam dùng máy Mac). Dựng một video mất nhiều thời gian máy chạy.</span></li>
+<li><span class="e" aria-hidden="true">📉</span><span>Tài liệu chỉ dạy <b>cách dựng video</b>. Nam <b>không hứa lượt xem hay thu nhập</b>.</span></li>
+<li><span class="e" aria-hidden="true">🤝</span><span>Đây là tài liệu của riêng Nam, <b>không phải sản phẩm của Anthropic</b>.</span></li>
+</ul>
+</div>
+</div></section>
+
+<section class="final"><div class="wrap">
+<h2>Muốn nhận tin khi mở bán?</h2>
+<p>Nhắn "tài liệu" cho kênh TikTok Đọc cùng Nam. Khi tài liệu xong, Nam sẽ nhắn lại cho bạn.</p>
+<a class="cta" href="https://www.tiktok.com/@doccungnam" data-goatcounter-click="tai-lieu-nhan-tiktok-cuoi-trang" target="_blank" rel="noopener">Mở TikTok Đọc cùng Nam <span class="ar" aria-hidden="true">→</span></a>
+<p class="disc">Nội dung và giá có thể thay đổi cho tới ngày mở bán.</p>
+</div></section>
+</main>
+
+<footer><div class="wrap"><a href="./">Tủ sách của Nam</a> · Đọc cùng Nam</div></footer>
+</body></html>
