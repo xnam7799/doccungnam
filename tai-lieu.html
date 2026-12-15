@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tài liệu dựng video bằng skill Claude | Đọc cùng Nam</title>
-<meta name="description" content="Tài liệu Nam ghi lại cách dựng video review sách bằng Claude Code và skill: hướng dẫn từng bước, bộ skill mẫu, giọng đọc + nhạc nền, kho phong cách hình, tặng kèm tài liệu xây kênh TikTok. Giá 499.000đ.">
-<meta property="og:title" content="Tài liệu dựng video bằng skill Claude – Đọc cùng Nam"><meta property="og:description" content="Cách Nam dựng video review sách bằng Claude Code mà không cần biết lập trình. Đang mở bán, 499.000đ."><meta property="og:type" content="website">
+<title>Khóa học Claude: làm nội dung & xây kênh TikTok | Đọc cùng Nam</title>
+<meta name="description" content="Khóa học Claude cho người không biết lập trình: Khóa cơ bản 6 bài + Khóa nâng cao TikTok 8 bài. Tự học bằng tài liệu hoặc dạy kèm 1-1 qua Google Meet. Từ 399.000đ.">
+<meta property="og:title" content="Khóa học Claude: làm nội dung và xây kênh TikTok – Đọc cùng Nam"><meta property="og:description" content="Từ chưa biết gì về Claude đến tự làm video ngắn đều đặn: kịch bản, giọng đọc AI, phụ đề, ảnh bìa, caption, lịch đăng."><meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='8' y='10' width='14' height='46' rx='3' fill='%236f9a7a'/%3E%3Crect x='25' y='16' width='12' height='40' rx='3' fill='%23c96f5a'/%3E%3Crect x='40' y='12' width='14' height='44' rx='3' fill='%23e3a948'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mali:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -62,59 +62,145 @@ footer{border-top:1.5px solid var(--line);padding:22px 0 34px;text-align:center;
 .who div{background:var(--paper);border:1.5px solid var(--line);border-radius:18px;padding:20px 22px}
 .who h3{font-size:20px;margin-bottom:8px}.who ul{margin:0;padding-left:20px;color:var(--mut);font-size:16px}
 @media(max-width:760px){.steps.four,.who{grid-template-columns:minmax(0,1fr)}}
+
+.five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.five div{background:var(--paper);border:2px solid var(--ink);border-radius:18px;box-shadow:3px 3px 0 var(--ink);padding:18px 14px;text-align:center}
+.five .ic{font-size:30px;line-height:1;margin-bottom:8px}.five h3{font-size:18px;margin-bottom:4px}.five p{margin:0;color:var(--mut);font-size:14.5px;line-height:1.45}
+.forwho{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.forwho li{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:14px 18px 14px 50px;position:relative}
+.forwho li::before{content:"✓";position:absolute;left:16px;top:13px;width:24px;height:24px;border-radius:50%;background:var(--sage);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
+.part{display:inline-block;background:var(--coral);color:#fff;font-weight:800;font-size:14px;border-radius:8px;padding:3px 10px;margin-right:8px;vertical-align:middle}
+.ptitle{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px}.ptitle h2{margin:0;text-align:left}
+.psub{color:var(--mut);margin:0 0 18px}
+.lessons{border:2px solid var(--ink);border-radius:20px;overflow:hidden;background:var(--paper);box-shadow:4px 4px 0 var(--ink)}
+.lesson{display:grid;grid-template-columns:44px minmax(0,1.25fr) minmax(0,1fr);gap:14px;padding:14px 18px;border-top:1.5px solid var(--line)}
+.lesson:first-child{border-top:0}
+.lesson .n{font:700 22px Mali;color:var(--hot-d)}
+.lesson b{display:block;font-size:16.5px}.lesson span{color:var(--mut);font-size:15px}
+.lesson .out{font-size:15px;color:var(--sage-d);font-weight:600}
+.lesson .out::before{content:"→ ";color:var(--mut)}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.mode{background:var(--paper);border:2px solid var(--line);border-radius:20px;padding:22px 24px}
+.mode.hl{border-color:var(--hot-d);box-shadow:4px 4px 0 var(--hot-d)}
+.mode .pill{display:inline-block;background:var(--ink);color:#fff;font-weight:700;font-size:13px;border-radius:999px;padding:4px 12px;margin-bottom:10px}
+.mode.hl .pill{background:var(--hot-d)}
+.mode h3{font-size:21px;margin-bottom:10px}.mode ul{margin:0;padding-left:20px}.mode li{margin:4px 0}.mode li.no{list-style:"✕  ";color:var(--mut)}
+.fees{width:100%;border-collapse:separate;border-spacing:0;background:var(--paper);border:2px solid var(--ink);border-radius:20px;overflow:hidden;box-shadow:4px 4px 0 var(--ink)}
+.fees th,.fees td{padding:14px 16px;text-align:left;vertical-align:top;border-top:1.5px solid var(--line)}
+.fees thead th{background:var(--ink);color:#fff;border-top:0;font-size:15px}
+.fees thead th.all{background:var(--hot-d)}
+.fees td.all{background:#fff1e6}
+.fees .p{font:700 clamp(19px,2.6vw,25px) "Be Vietnam Pro";display:block;white-space:nowrap}
+.fees small{color:var(--mut);font-size:13.5px}
+.fees td:first-child b{display:block;font-size:17px}
+.info{border-radius:16px;padding:14px 18px;margin-top:14px;font-size:15.5px}
+.info.y{background:#fff6dc;border:1.5px solid var(--lamp)}.info.g{background:#eaf4ec;border:1.5px solid var(--sage)}
+.faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.faq div{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:16px 18px}
+.faq h3{font:700 16.5px "Be Vietnam Pro";margin-bottom:6px}.faq p{margin:0;color:var(--mut);font-size:15px}
+.faq .wide{grid-column:1/-1}
+.tbl-wrap{overflow-x:auto;padding:0 6px 8px 0}
+@media(max-width:860px){.five{grid-template-columns:repeat(2,minmax(0,1fr))}.five div:last-child{grid-column:1/-1}}
+@media(max-width:760px){.forwho,.modes,.faq{grid-template-columns:minmax(0,1fr)}.lesson{grid-template-columns:34px minmax(0,1fr)}.lesson .out{grid-column:2}
+.fees thead{display:none}.fees,.fees tbody,.fees tr,.fees td{display:block;width:100%}.fees tr{border-top:2px solid var(--ink)}.fees tr:first-child{border-top:0}
+.fees td{border-top:1px dashed var(--line)}.fees td[data-l]::before{content:attr(data-l);display:block;font-size:13px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}}
 </style><script data-goatcounter="https://doccungnam.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 <div class="top"><div class="wrap">
 <a class="back" href="./">← Tủ sách của Nam</a>
-<a class="mini" href="https://www.tiktok.com/@doccungnam" data-goatcounter-click="tai-lieu-nhan-tiktok-menu" target="_blank" rel="noopener">Nhắn Nam trên TikTok →</a>
+<a class="mini" href="https://www.tiktok.com/@doccungnam" data-goatcounter-click="khoa-hoc-nhan-tiktok-menu" target="_blank" rel="noopener">Nhắn Nam trên TikTok →</a>
 </div></div>
 
 <main>
 <header class="hero"><div class="wrap">
-<span class="tag"><i aria-hidden="true"></i>Đang mở bán</span>
-<h1>Dựng video bằng <em>skill Claude</em></h1>
-<p>Các video review sách trên kênh <b>Đọc cùng Nam</b> đều do Nam giao việc cho Claude Code dựng, dù Nam không biết lập trình. Tài liệu này ghi lại cách làm đó.</p>
-<div class="price">499.000đ<small>bản đầy đủ · tặng kèm tài liệu xây kênh TikTok</small></div><br>
-<a class="cta" href="https://www.tiktok.com/@doccungnam" data-goatcounter-click="tai-lieu-nhan-tiktok-dau-trang" target="_blank" rel="noopener">Nhắn Nam trên TikTok để mua <span class="ar" aria-hidden="true">→</span></a>
-<span class="under">Nhắn "tài liệu" cho kênh · Nam gửi cách thanh toán và tài liệu cho bạn</span>
+<span class="tag"><i aria-hidden="true"></i>Khóa học Claude · Tự học hoặc dạy kèm 1-1</span>
+<h1>Dùng Claude làm nội dung và <em>xây kênh TikTok</em></h1>
+<p>Từ chưa biết gì về Claude đến tự làm video ngắn đều đặn: kịch bản, giọng đọc AI, phụ đề, ảnh bìa, caption, lịch đăng.</p>
+<a class="cta" href="#hoc-phi">Xem học phí <span class="ar" aria-hidden="true">→</span></a>
+<div class="plat"><span>Tự học hoặc dạy kèm 1-1</span><span>Tiếng Việt, dễ hiểu</span><span>Có câu lệnh mẫu để copy</span><span>Có bài tập, bài kiểm tra</span></div>
 </div></header>
 
 <section><div class="wrap">
-<h2>Trong tài liệu có gì</h2>
-<div class="steps four">
-<div class="step"><div class="ic" aria-hidden="true">🧭</div><h3>Hướng dẫn từng bước</h3><p>Cài Claude Code, cách giao việc bằng tiếng Việt, và quy trình đi từ bài review tới video hoàn chỉnh.</p></div>
-<div class="step"><div class="ic" aria-hidden="true">🧩</div><h3>Bộ skill mẫu</h3><p>Các file skill Nam đang dùng để làm video sách và cập nhật trang Tủ sách, để bạn sửa lại cho kênh của mình.</p></div>
-<div class="step"><div class="ic" aria-hidden="true">🎙️</div><h3>Giọng đọc + nhạc nền</h3><p>Cách tạo giọng đọc AI, cho máy tự nghe lại để bắt câu đọc sai, rồi ghép nhạc nền.</p></div>
-<div class="step"><div class="ic" aria-hidden="true">🎨</div><h3>Kho phong cách hình</h3><p>Các bản mô tả phong cách đã dùng cho video trên kênh, và cách tự thiết kế một phong cách mới.</p></div>
+<h2>Mỗi bài học gồm</h2>
+<div class="five">
+<div><div class="ic" aria-hidden="true">▶️</div><h3>Slide tương tác</h3><p>Bấm, lật thẻ, chơi trò chơi ngay trên slide</p></div>
+<div><div class="ic" aria-hidden="true">📖</div><h3>Bài đọc</h3><p>Giải thích từng bước như có người giảng</p></div>
+<div><div class="ic" aria-hidden="true">📄</div><h3>PDF ôn tập</h3><p>Đủ nội dung, đọc trên điện thoại</p></div>
+<div><div class="ic" aria-hidden="true">📋</div><h3>Câu lệnh mẫu</h3><p>Copy dán thẳng vào Claude</p></div>
+<div><div class="ic" aria-hidden="true">✅</div><h3>Bài tập, kiểm tra</h3><p>File thực hành, câu hỏi có đáp án</p></div>
 </div>
-<div class="bonus"><span class="gift" aria-hidden="true">🎁</span><div><h3>Tặng kèm: tài liệu xây kênh TikTok</h3><p>Mua bản đầy đủ được tặng thêm tài liệu Nam ghi lại cách xây kênh TikTok Đọc cùng Nam.</p></div></div>
 </div></section>
 
 <section><div class="wrap">
-<div class="who">
-<div><h3>Hợp với bạn nếu</h3><ul><li>Bạn muốn làm video giải thích hoặc review mà không lên hình.</li><li>Bạn không biết lập trình nhưng chịu khó làm theo hướng dẫn.</li><li>Bạn muốn xem một quy trình thật đang chạy, không phải lý thuyết.</li></ul></div>
-<div><h3>Chưa hợp nếu</h3><ul><li>Bạn cần video quay người thật hoặc cắt ghép phim có sẵn.</li><li>Bạn muốn bấm một nút là xong: mỗi video vẫn cần bạn xem lại và sửa.</li></ul></div>
+<h2>Khóa này dành cho ai</h2>
+<ul class="forwho">
+<li>Chưa dùng Claude, hoặc mới dùng ChatGPT để hỏi đáp</li>
+<li>Muốn làm kênh TikTok, video ngắn đều đặn mà không tốn nhiều thời gian</li>
+<li>Không biết lập trình, không rành kỹ thuật</li>
+<li>Muốn tự học theo lịch riêng, hoặc cần người kèm sát từng bước</li>
+</ul>
+</div></section>
+
+<section><div class="wrap">
+<div class="ptitle"><span class="part">Phần 1</span><h2>Khóa cơ bản · 6 bài</h2></div>
+<p class="psub">Nắm chắc Claude trước, để phần làm video đi nhanh và đúng.</p>
+<div class="lessons"><div class="lesson"><div class="n">1</div><div><b>Làm quen Claude, giao việc 6 bước</b><span>Chọn gói, cài đặt, hồ sơ cá nhân, bộ nhớ, chọn model</span></div><div class="out">Viết câu lệnh để Claude làm đúng ý ngay lần đầu</div></div><div class="lesson"><div class="n">2</div><div><b>Đưa file cho Claude phân tích</b><span>Đọc Excel, PDF, ảnh chụp; dọn file; kiểm tra số liệu</span></div><div class="out">Phân tích số liệu thật, biết tự soát kết quả</div></div><div class="lesson"><div class="n">3</div><div><b>Làm file và nghiên cứu trên mạng</b><span>Docs, Slides, Sheets; tìm kiếm web; Research; kiểm tra nguồn</span></div><div class="out">Báo cáo, slide, bảng tính; bảng nghiên cứu có nguồn</div></div><div class="lesson"><div class="n">4</div><div><b>Trợ lý riêng bằng Project</b><span>Nạp tài liệu, giọng văn, quy tắc riêng</span></div><div class="out">Một trợ lý hiểu kênh của mình, khỏi giải thích lại</div></div><div class="lesson"><div class="n">5</div><div><b>Lưu cách làm chuẩn bằng Skill</b><span>Biến việc lặp lại thành quy trình dùng mãi</span></div><div class="out">Skill viết kịch bản theo đúng phong cách kênh</div></div><div class="lesson"><div class="n">6</div><div><b>Ôn tập</b><span>Bài kiểm tra và bài tập tổng hợp</span></div><div class="out">Biết mình đã vững phần nào</div></div></div>
+</div></section>
+
+<section><div class="wrap">
+<div class="ptitle"><span class="part">Phần 2</span><h2>Khóa nâng cao · Kênh TikTok bằng Claude · 8 bài</h2></div>
+<p class="psub">Quy trình Nam dùng thật để làm video review sách trên TikTok, viết lại cho người không rành kỹ thuật.</p>
+<div class="lessons"><div class="lesson"><div class="n">1</div><div><b>Chọn ngách, nghiên cứu kênh đối thủ</b><span>Dùng Research tìm kênh đang lên, kiểu video đang chạy</span></div><div class="out">Bảng phân tích ngách và 10 kênh tham khảo</div></div><div class="lesson"><div class="n">2</div><div><b>Hook và kịch bản hàng loạt</b><span>Công thức mở đầu 3 giây, kịch bản 30–60 giây</span></div><div class="out">20 hook và 10 kịch bản sẵn sàng quay hoặc lồng tiếng</div></div><div class="lesson"><div class="n">3</div><div><b>Lịch nội dung 1 tháng</b><span>Chủ đề, tần suất, chuỗi video nối nhau</span></div><div class="out">Lịch đăng 30 ngày</div></div><div class="lesson"><div class="n">4</div><div><b>Giọng đọc AI và phụ đề</b><span>Chọn giọng, đọc tự nhiên, phụ đề chạy theo lời</span></div><div class="out">Giọng đọc và phụ đề cho video đầu tiên</div></div><div class="lesson"><div class="n">5</div><div><b>Dựng video theo mẫu</b><span>Khuôn dựng: mở đầu, chữ trên hình, nhạc, kết thúc, khổ dọc</span></div><div class="out">2–3 video hoàn chỉnh theo cùng một phong cách</div></div><div class="lesson"><div class="n">6</div><div><b>Ảnh bìa, caption, hashtag</b><span>Ảnh bìa có chữ hook, caption kéo bình luận</span></div><div class="out">Bộ ảnh bìa và caption cho cả tuần</div></div><div class="lesson"><div class="n">7</div><div><b>Tự động hóa một phần</b><span>Để Claude làm các bước lặp lại theo lịch</span></div><div class="out">Quy trình làm video nhanh hơn mỗi tuần</div></div><div class="lesson"><div class="n">8</div><div><b>Đọc số liệu kênh, tối ưu</b><span>Lượt xem, tỷ lệ xem hết, video nào nên làm tiếp</span></div><div class="out">Báo cáo kênh và kế hoạch tháng sau</div></div></div>
+</div></section>
+
+<section><div class="wrap">
+<h2>Hai cách học</h2>
+<div class="modes">
+<div class="mode"><span class="pill">Tự học</span><h3>Chỉ nhận tài liệu</h3><ul><li>Trọn bộ tài liệu từng bài</li><li>Tự học theo tốc độ, lịch của mình</li><li>Tự làm bài tập, tự kiểm tra bằng đáp án</li><li class="no">Không có buổi dạy trực tiếp</li><li class="no">Không có người sửa bài</li></ul></div>
+<div class="mode hl"><span class="pill">Dạy kèm 1-1</span><h3>Học trực tiếp qua Google Meet</h3><ul><li>Trọn bộ tài liệu từng bài</li><li>Mỗi buổi 2 tiếng, lịch linh hoạt</li><li>Làm ngay trên kênh, nội dung của chính mình</li><li>Người dạy xem màn hình, sửa từng bước</li><li>Hỏi đáp ngoài giờ trong suốt khóa</li></ul></div>
+</div>
+</div></section>
+
+<section id="hoc-phi"><div class="wrap">
+<h2>Học phí</h2>
+<div class="tbl-wrap"><table class="fees">
+<thead><tr><th></th><th>Khóa cơ bản</th><th>Khóa nâng cao TikTok</th><th class="all">Trọn bộ 2 khóa</th></tr></thead>
+<tbody>
+<tr><td><b>Tự học</b><small>Chỉ tài liệu</small></td><td data-l="Khóa cơ bản"><span class="p">399.000đ</span><small>6 bài</small></td><td data-l="Khóa nâng cao TikTok"><span class="p">1.190.000đ</span><small>8 bài</small></td><td class="all" data-l="Trọn bộ 2 khóa"><span class="p">1.490.000đ</span><small>14 bài · rẻ hơn mua lẻ gần 100.000đ</small></td></tr>
+<tr><td><b>Dạy kèm 1-1</b><small>Qua Google Meet, kèm tài liệu</small></td><td data-l="Khóa cơ bản"><span class="p">2.000.000đ</span><small>6 buổi × 2 tiếng</small></td><td data-l="Khóa nâng cao TikTok"><span class="p">6.500.000đ</span><small>8 buổi × 2 tiếng</small></td><td class="all" data-l="Trọn bộ 2 khóa"><span class="p">8.000.000đ</span><small>14 buổi · rẻ hơn học lẻ 500.000đ · trả 2 lần</small></td></tr>
+</tbody></table></div>
+<div class="info y"><b>Học phí chưa gồm</b> phí tài khoản Claude (gói Pro khoảng 20 USD/tháng, giá có thể thay đổi, xem tại <a href="https://claude.com/pricing" target="_blank" rel="noopener">claude.com/pricing</a>) và phí các công cụ làm video nếu dùng bản trả phí.</div>
+<div class="info g"><b>Đã mua gói tự học, muốn chuyển sang dạy kèm?</b> Được trừ lại số tiền đã trả cho khóa tương ứng.</div>
+</div></section>
+
+<section><div class="wrap">
+<h2>Câu hỏi thường gặp</h2>
+<div class="faq">
+<div><h3>Gói tự học có video bài giảng không?</h3><p>Không. Gói tự học gồm tài liệu: slide tương tác, bài đọc, PDF, câu lệnh mẫu, bài tập. Bài đọc viết như lời giảng để tự học được.</p></div>
+<div><h3>Dạy kèm học thế nào?</h3><p>Học 1-1 qua Google Meet, mỗi buổi 2 tiếng, lịch thống nhất trước. Học viên làm trên máy mình, người dạy xem màn hình và hướng dẫn.</p></div>
+<div><h3>Không biết lập trình có học được không?</h3><p>Được. Khóa học viết cho người không rành kỹ thuật, có từng bước và câu lệnh mẫu để copy.</p></div>
+<div><h3>Tài liệu có cập nhật không?</h3><p>Claude thay đổi thường xuyên. Tài liệu ghi rõ thời điểm cập nhật và được sửa lại định kỳ.</p></div>
+<div class="wide"><h3>Làm kênh về tài chính, đầu tư được không?</h3><p>Khóa học dạy cách dùng công cụ để làm nội dung. Người học tự chịu trách nhiệm về nội dung kênh, nên làm theo hướng kiến thức, không hứa lợi nhuận, và tuân thủ quy định của TikTok.</p></div>
 </div>
 </div></section>
 
 <section><div class="wrap">
 <div class="note">
-<h2>Nói thật trước khi bạn mua</h2>
+<h2>Nói thật trước khi bạn đăng ký</h2>
 <ul>
-<li><span class="e" aria-hidden="true">💳</span><span>Bạn cần <b>tự có tài khoản Claude trả phí</b> để dùng Claude Code. Phí đó trả cho Anthropic, không nằm trong tài liệu.</span></li>
-<li><span class="e" aria-hidden="true">💻</span><span>Cần một <b>máy tính</b> (Nam dùng máy Mac). Dựng một video mất nhiều thời gian máy chạy.</span></li>
-<li><span class="e" aria-hidden="true">📉</span><span>Tài liệu chỉ dạy <b>cách dựng video</b>. Nam <b>không hứa lượt xem hay thu nhập</b>.</span></li>
-<li><span class="e" aria-hidden="true">🤝</span><span>Đây là tài liệu của riêng Nam, <b>không phải sản phẩm của Anthropic</b>.</span></li>
+<li><span class="e" aria-hidden="true">💳</span><span>Bạn cần <b>tự có tài khoản Claude</b>. Phí đó trả cho Anthropic, không nằm trong học phí.</span></li>
+<li><span class="e" aria-hidden="true">💻</span><span>Cần một <b>máy tính</b> để học phần làm video; điện thoại dùng để đọc PDF ôn tập.</span></li>
+<li><span class="e" aria-hidden="true">📉</span><span>Khóa học dạy <b>cách làm</b>. Nam <b>không hứa lượt xem hay thu nhập</b>.</span></li>
+<li><span class="e" aria-hidden="true">🤝</span><span>Đây là khóa học của riêng Nam, <b>không phải sản phẩm của Anthropic</b>.</span></li>
 </ul>
 </div>
 </div></section>
 
 <section class="final"><div class="wrap">
-<h2>Mua thế nào?</h2>
-<p>Nhắn "tài liệu" cho kênh TikTok Đọc cùng Nam. Nam sẽ nhắn lại cách thanh toán, rồi gửi tài liệu cho bạn.</p>
-<a class="cta" href="https://www.tiktok.com/@doccungnam" data-goatcounter-click="tai-lieu-nhan-tiktok-cuoi-trang" target="_blank" rel="noopener">Mở TikTok Đọc cùng Nam <span class="ar" aria-hidden="true">→</span></a>
-<p class="disc">Giá 499.000đ cho bản đầy đủ, đã gồm tài liệu tặng kèm.</p>
+<h2>Đăng ký thế nào?</h2>
+<p>Nhắn "khóa học" cho kênh TikTok Đọc cùng Nam, kèm gói bạn muốn học. Nam sẽ nhắn lại cách thanh toán, rồi gửi tài liệu hoặc hẹn lịch học.</p>
+<a class="cta" href="https://www.tiktok.com/@doccungnam" data-goatcounter-click="khoa-hoc-nhan-tiktok-cuoi-trang" target="_blank" rel="noopener">Nhắn Nam trên TikTok <span class="ar" aria-hidden="true">→</span></a>
 </div></section>
 </main>
 
