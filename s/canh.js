@@ -63,10 +63,27 @@ function xuong(M) {
     let co = Math.min(30, Math.round(w * .5)); x.font = `700 ${co}px ${PHONG}`; while (x.measureText(ten).width > 440 && co > 14) { co -= 2; x.font = `700 ${co}px ${PHONG}` }
     let t = ten; while (x.measureText(t + "…").width > 440 && t.length > 4) t = t.slice(0, -2); x.fillText(t === ten ? ten : t.trimEnd() + "…", 0, 1); x.restore(); return M.hv(c);
   };
-  return (img, ten, { r = .685, day = .16 } = {}) => {
+  /* bìa sau (chỉ cuốn sách cầm xoay cần, vì nó quay đủ vòng): màu loang lấy từ chính bìa trước, khung mảnh, tên sách và tác giả. Không bịa lời giới thiệu. */
+  const veSau = (img, ten, tg, r, m) => {
+    const w = 384, h = Math.round(w / r), [c, x] = tam(w, h), [nc, nx] = tam(3, 4), [tc, tx_] = tam(24, 32), sg = (m[0] * 299 + m[1] * 587 + m[2] * 114) / 1000 > 150, muc = sg ? "38,22,44" : "255,250,244";
+    nx.imageSmoothingQuality = tx_.imageSmoothingQuality = x.imageSmoothingQuality = "high"; nx.drawImage(img, 0, 0, 3, 4); tx_.drawImage(nc, -4, -5, 32, 42);
+    x.save(); x.translate(w, 0); x.scale(-1, 1); x.drawImage(tc, -w * .06, -h * .06, w * 1.12, h * 1.12); x.restore();   // ảnh bìa thu còn 3×4 điểm rồi phóng to hai lần: thành mảng màu loang êm (chữ trên bìa không còn hằn thành vệt), lật ngang cho liền với gáy
+    x.fillStyle = sg ? "rgba(255,250,244,.34)" : "rgba(22,12,30,.36)"; x.fillRect(0, 0, w, h);
+    const g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, "rgba(255,255,255,.06)"); g.addColorStop(.86, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.22)"); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    const le = Math.round(w * .075); x.strokeStyle = `rgba(${muc},.34)`; x.lineWidth = 1.5; x.strokeRect(le, le, w - le * 2, h - le * 2);
+    x.fillStyle = `rgba(${muc},.94)`; x.textAlign = "center"; x.textBaseline = "alphabetic";
+    const rong = w - le * 4, chia = co => { x.font = `800 ${co}px "Playfair Display",Georgia,serif`; const ds = []; let d = ""; for (const t of ten.split(/\s+/)) { const th = d ? d + " " + t : t; if (d && x.measureText(th).width > rong) { ds.push(d); d = t } else d = th } if (d) ds.push(d); return ds };
+    let co = 40, ds = chia(co); while ((ds.length > 4 || ds.some(d => x.measureText(d).width > rong)) && co > 20) { co -= 2; ds = chia(co) } ds = ds.slice(0, 5);
+    const cao = co * 1.22, y0 = h * .36 - (ds.length - 1) * cao / 2; ds.forEach((d, i) => x.fillText(d, w / 2, y0 + i * cao, rong + 8));
+    let y = y0 + (ds.length - 1) * cao + co * .7; x.fillStyle = `rgba(${muc},.5)`; x.fillRect(w / 2 - 22, y, 44, 2);
+    if (tg) { x.fillStyle = `rgba(${muc},.82)`; let cg = 19; x.font = `600 ${cg}px ${PHONG}`; while (x.measureText(tg).width > rong && cg > 12) { cg -= 1; x.font = `600 ${cg}px ${PHONG}` } x.fillText(tg, w / 2, y + 2 + cg * 1.9, rong + 8) }
+    x.fillStyle = `rgba(${muc},.42)`; for (const dx of [-14, 0, 14]) { x.beginPath(); x.arc(w / 2 + dx, h - le - 26, 2.2, 0, PI * 2); x.fill() }
+    return M.hv(c);
+  };
+  return (img, ten, { r = .685, day = .16, sau = false, tg = "" } = {}) => {
     const H = 1 / r, m = mauBia(img);
     const s = new T.Mesh(new T.BoxGeometry(1, H, day), [mDoc, new T.MeshStandardMaterial({ map: veGay(ten, m, H, day), roughness: .72 }), mNgang, mNgang,
-      new T.MeshStandardMaterial({ map: veBia(img, r), roughness: .56 }), new T.MeshStandardMaterial({ color: new T.Color().setRGB(m[0] * .8 / 255, m[1] * .8 / 255, m[2] * .8 / 255, T.SRGBColorSpace), roughness: .72 })]);
+      new T.MeshStandardMaterial({ map: veBia(img, r), roughness: .56 }), sau ? new T.MeshStandardMaterial({ map: veSau(img, ten, tg, r, m), roughness: .62 }) : new T.MeshStandardMaterial({ color: new T.Color().setRGB(m[0] * .8 / 255, m[1] * .8 / 255, m[2] * .8 / 255, T.SRGBColorSpace), roughness: .72 })]);
     s.userData.H = H; return s;
   };
 }
@@ -225,7 +242,7 @@ export function sachCam(el, o = {}) {
   el.addEventListener("dragstart", e => e.preventDefault());
   M.khiHu = () => el.classList.remove("co3d", "keo");
   anh(el.dataset.lon || img.currentSrc || img.src).then(a => {
-    if (M.hong) return; const r = el.clientWidth / el.clientHeight; Hs = 1 / r; s = xuong(M)(a, el.dataset.ten || "", { r, day: DAY }); g.add(s);
+    if (M.hong) return; const r = el.clientWidth / el.clientHeight; Hs = 1 / r; s = xuong(M)(a, el.dataset.ten || "", { r, day: DAY, sau: true, tg: el.dataset.tg || "" }); g.add(s);
     const [bc, bx] = tam(96, 128); bx.shadowColor = "rgba(40,16,48,.9)"; bx.shadowBlur = 16; bx.shadowOffsetX = 200; bx.fillStyle = "#000"; bx.fillRect(-200 + 22, 24, 52, 80);
     const b = new T.Mesh(new T.PlaneGeometry(1.75, Hs * 1.55), new T.MeshBasicMaterial({ map: M.hv(bc), transparent: true, depthWrite: false, opacity: toi() ? .5 : .34 })); b.position.set(.1, -.1, -.42); canh.add(b);
     el.classList.add("co3d"); el.append(cv); M.mo();
