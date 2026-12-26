@@ -750,7 +750,8 @@ if (!GIAM && window.WebGL2RenderingContext && !(navigator.connection && navigato
   const khiGan = (el, lam, le = "160px") => { if (!el) return; const o = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { o.disconnect(); const chay = () => { if (veDuoc()) lam().catch(() => { /* không tải được thì phần phẳng vẫn chạy */ }) }; window.requestIdleCallback ? requestIdleCallback(chay, { timeout: 1800 }) : setTimeout(chay, 350) } }, { rootMargin: le }); o.observe(el) };   // khách chưa cuộn tới thì chưa tải
   const hen = () => {
     if (X.vong) khiGan($(".vong"), () => import(`/s/ba.js?v=${V}`).then(m => m.vong($(".vong"), X.vong)));
-    khiGan($(".hero"), () => canh().then(m => { if (m.giayBay($(".hero"), { cham: moiGon })) $(".hero .bui")?.remove() }));
+    /* giấy bay chỉ dựng ở màn hình rộng: trên điện thoại gần như không thấy nó (chữ và vòng sách che hết) mà lại tốn thêm một khung vẽ kín màn hình; ở đó giữ lớp bụi sáng phẳng */
+    if (!matchMedia("(max-width:700px)").matches) khiGan($(".hero"), () => canh().then(m => { if (m.giayBay($(".hero"), { cham: moiGon })) $(".hero .bui")?.remove() }));
     khiGan($("#vong-xoay"), () => canh().then(m => m.vongXoay($("#vong-xoay"), { cham: moiGon })), "420px");
     khiGan($("[data-s3]"), () => canh().then(m => m.sachCam($("[data-s3]"), { cham: moiGon })));
     khiGan($("svg.mat-trang"), () => canh().then(m => m.trangBa($("svg.mat-trang"), { cham: moiGon })));
