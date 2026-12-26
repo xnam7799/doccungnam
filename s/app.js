@@ -11,7 +11,7 @@ const phut = s => `${Math.max(1, Math.round(s / 60))} phút`;
 const mmss = t => isFinite(t) ? `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}` : "0:00";
 /* đếm lượt bấm: GoatCounter (không cookie) luôn chạy; Google Analytics chỉ chạy khi người xem đã bấm Đồng ý (phần "xin phép" ở dưới).
    Tên việc trong Analytics: xem_video, xem_het_video, bam_mua_sach… kèm content_id = cuốn nào (có sẵn trong báo cáo, khỏi khai thêm). */
-const GA = DCN.ga, VIEC = { "xem-": "xem_video", "het-": "xem_het_video", "doc-het-": "doc_het_bai", "nghe-thu-": "nghe_thu", "nghe-": "nghe_tron", "luu-": "luu_sach", "mua-": "bam_mua_sach", "tiktok-": "bam_tiktok", "youtube-": "bam_youtube", "qc-": "bam_gioi_thieu", "cho-": "cho_sach" };
+const GA = DCN.ga, VIEC = { "xem-": "xem_video", "het-": "xem_het_video", "doc-het-": "doc_het_bai", "nghe-thu-": "nghe_thu", "nghe-": "nghe_tron", "luu-": "luu_sach", "mua-": "bam_mua_sach", "tiktok-": "bam_tiktok", "facebook-": "bam_facebook", "youtube-": "bam_youtube", "qc-": "bam_gioi_thieu", "cho-": "cho_sach" };
 let gaChay = false;
 const gaGui = (viec, them) => { if (gaChay) try { window.gtag("event", viec, them) } catch { /* bỏ qua */ } };
 const gaViec = (ten, tieude) => { const d = Object.keys(VIEC).find(k => ten.startsWith(k)); gaGui(d ? VIEC[d] : ten.replace(/-/g, "_"), d ? { content_type: VIEC[d], content_id: ten.slice(d.length), ...(/^(xem|het)-$/.test(d) && { video_title: tieude }) } : {}) };
@@ -427,7 +427,8 @@ if (V) {
     if (!GIAM) { $$("span span", moc).forEach((w, i) => w.animate([{ opacity: 0, transform: "translateY(9px)" }, { opacity: 1, transform: "none" }], { duration: 380, delay: 120 + i * 36, easing: EM, fill: "backwards" })); ten.animate([{ opacity: 0 }, { opacity: .82 }], { duration: 400, delay: 140, fill: "backwards" }) }
   };
   const lai = () => { giay.style.animation = "none"; void giay.offsetWidth; giay.style.animation = "" };
-  const sang = n => { const h = Math.sign(n); for (let i = 0; i < Math.abs(n); i++) { bu(); void quat.offsetWidth; g += h; dat() } bu(); loi(); lai() };
+  const sang = n => { const h = Math.sign(n); for (let i = 0; i < Math.abs(n); i++) { bu(); void quat.offsetWidth; g += h; dat(); X.vong.doi?.() } bu(); loi(); lai(); X.vong.doi?.() };
+  X.vong = { BO, la, m, g: () => g, doi: null };   // cửa cho lớp vẽ 3D (ba.js): nó chỉ vẽ theo đúng các thẻ <a> ở đây
   $$("img", quat).forEach(i => i.draggable = false); bu(); V.classList.add("chay"); giay.addEventListener("animationend", () => sang(1));
   new IntersectionObserver(([e]) => V.classList.toggle("khuat", !e.isIntersecting)).observe(V);
   let x0 = null, keo = false; quat.addEventListener("pointerdown", e => { x0 = e.clientX; keo = false });
@@ -716,6 +717,13 @@ if (bai) {
 
 /* ---- phần có sẵn trong trang: hiện dần khi cuộn tới, dải câu mở đầu chỉ trôi khi đang trên màn hình ---- */
 hien($$(".lich,.dau2,.chay-m"));
+/* sách 3D ở đầu trang chủ: chỉ tải three.js khi trang đã xong, máy có WebGL2, khách không bật giảm chuyển động / tiết kiệm dữ liệu */
+if (X.vong && !GIAM && window.WebGL2RenderingContext && !(navigator.connection && navigator.connection.saveData) && !(navigator.deviceMemory < 3)) {
+  const veDuoc = () => { try { const c = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true }); if (!c) return false; c.getExtension("WEBGL_lose_context")?.loseContext(); return true } catch { return false } };   // thử trước khi tải 670 KB: máy không vẽ được bằng card đồ họa thì khỏi tải
+  const tai = () => veDuoc() && import(`/s/ba.js?v=${(window.DCN || {}).v || ""}`).then(m => m.vong($(".vong"), X.vong)).catch(() => { /* không tải được thì vòng sách phẳng vẫn chạy */ });
+  const hen = () => { const o = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { o.disconnect(); window.requestIdleCallback ? requestIdleCallback(tai, { timeout: 1800 }) : setTimeout(tai, 350) } }, { rootMargin: "160px" }); o.observe($(".vong")) };   // khách chưa cuộn tới vòng sách thì chưa tải
+  document.readyState === "complete" ? hen() : addEventListener("load", hen, { once: true });
+}
 /* màn hình hẹp: khách đang ở tờ lịch hay trò chơi thì thẻ giới thiệu ở đáy tự cất xuống, để không che mất nút bấm */
 if ("IntersectionObserver" in window && matchMedia("(max-width:820px)").matches) {
   const dang = new Set(), ne = new IntersectionObserver(es => {

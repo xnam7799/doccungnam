@@ -1082,3 +1082,14 @@ background:linear-gradient(90deg,rgba(0,0,0,.3),rgba(255,255,255,.13) 18%,rgba(2
 
 /* thẻ giới thiệu ở đáy tự cất khi khách đang chơi (màn hình hẹp) */
 .qc-duoi.ne-choi{transform:translateY(calc(100% + 30px));opacity:0;visibility:hidden;transition:transform .35s var(--em),opacity .3s,visibility 0s .35s}
+
+/* sách 3D ở đầu trang chủ (ba.js): canvas nằm dưới các thẻ bìa; thẻ bìa vẫn nhận bấm, vuốt, bàn phím.
+   Hoán đổi tức thì, KHÔNG làm mờ dần ảnh bìa: sách 3D dựng sẵn đúng tư thế phẳng nên không ai thấy lúc đổi; còn làm mờ ảnh thì trình duyệt
+   vẽ lại ảnh và tính nó là "nội dung chính" mới, điểm tốc độ (LCP) tụt từ 0,3 s xuống cỡ 2 s trên máy yếu. */
+.quat .ve3d{position:absolute;z-index:0;--bx:40px;--by:92px;left:calc(var(--bx)*-1);top:calc(var(--by)*-1);width:calc(100% + var(--bx)*2);height:calc(100% + var(--by)*2);pointer-events:none;opacity:0}
+.vong.co3d .quat .ve3d{opacity:1}
+.vong.co3d .quat a.c3 img{visibility:hidden}
+.vong-chu{position:relative;z-index:1}
+@media (max-width:700px){.quat .ve3d{--bx:16px;--by:64px}}
+/* nút Facebook ở đầu trang: màn hẹp không đủ chỗ cho bốn nút tròn, nên chỉ còn trong danh mục (nút ba gạch), dải mời và chân trang */
+@media (max-width:560px){.dau .fb-kenh{display:none}}
