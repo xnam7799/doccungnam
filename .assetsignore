@@ -1,0 +1,10 @@
+.git
+.assetsignore
+.nojekyll
+.wrangler
+node_modules
+.DS_Store
+CNAME
+README.md
+wrangler.jsonc
+cloudflare

@@ -1,0 +1,19 @@
+{
+  // Cài đặt để Cloudflare chạy trang tủ sách này ở doccungnam.com.
+  // Mỗi lần kho GitHub có bản mới, Cloudflare tự đưa bản đó lên.
+  "name": "doccungnam",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./",
+    "binding": "ASSETS",
+    // Chỉ tệp tiếng (phần "Chỉ nghe") đi qua đoạn mã; mọi thứ khác Cloudflare trả thẳng.
+    "run_worker_first": ["/nghe/*"]
+  },
+  "routes": [
+    { "pattern": "doccungnam.com", "custom_domain": true },
+    { "pattern": "www.doccungnam.com", "custom_domain": true }
+  ]
+}
