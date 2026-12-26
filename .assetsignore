@@ -1,6 +1,7 @@
 .git
 .assetsignore
 .nojekyll
+.gitignore
 .wrangler
 node_modules
 .DS_Store
