@@ -38,7 +38,8 @@ const khop = (b, q) => q.split(" ").every(w => b.x.includes(w));
 const chuan = s => fold(s).replace(/[^a-z0-9]+/g, " ").trim();
 const anhNho = b => b.b ? `/bia/nho/${b.n}.webp` : "";
 const theBia = (b, tai = "lazy") => b.b ? `<img src="${anhNho(b)}" alt="" loading="${tai}" decoding="async">` : `<span class="bia-chu" style="--c:${esc(b.c || "#5a4396")}">${esc(b.t)}</span>`;
-const hangDuoi = b => b.v ? `<span class="hd">${b.d ? `<span class="sao" style="--s:${b.d}" aria-label="${String(b.d).replace(".", ",")} trên 5 sao"></span>` : ""}${phut(b.l)}</span>` : `<span class="hd"><span class="sap">Sắp lên video</span></span>`;
+const chuaCo = b => b.o ? "Có trên TikTok" : "Sắp lên video";
+const hangDuoi = b => b.v ? `<span class="hd">${b.d ? `<span class="sao" style="--s:${b.d}" aria-label="${String(b.d).replace(".", ",")} trên 5 sao"></span>` : ""}${phut(b.l)}</span>` : `<span class="hd"><span class="sap">${chuaCo(b)}</span></span>`;
 const the = b => `<a class="sa" href="/sach/${b.s}"><span class="bia">${theBia(b)}</span><b>${esc(b.t)}</b><small>${esc(b.a) || "&nbsp;"}</small>${hangDuoi(b)}</a>`;
 
 /* ---- chuyển trang mượt: bìa vừa bấm bay sang trang sách ---- */
@@ -58,7 +59,7 @@ if (hopTim) {
     if (chuan(o.value) !== q) return;
     const diem = b => (b.x.startsWith(" " + q) ? 0 : b.x.includes(" " + q) ? 1 : 2) + (b.v ? 0 : .5);
     const co = d.sach.filter(b => khop(b, q)).sort((a, b) => diem(a) - diem(b)), cho = d.cho.filter(b => khop(b, q));
-    const moi = co.slice(0, 7).map(b => `<a href="/sach/${b.s}">${b.b ? `<img src="${anhNho(b)}" alt="">` : '<span class="khong"></span>'}<span><b>${esc(b.t)}</b><small>${esc(b.a)}</small></span><em>${b.v ? phut(b.l) : "Sắp lên video"}</em></a>`).join("");
+    const moi = co.slice(0, 7).map(b => `<a href="/sach/${b.s}">${b.b ? `<img src="${anhNho(b)}" alt="">` : '<span class="khong"></span>'}<span><b>${esc(b.t)}</b><small>${esc(b.a)}</small></span><em>${b.v ? phut(b.l) : chuaCo(b)}</em></a>`).join("");
     const sau = cho.slice(0, 3).map(b => `<div class="mot"><span class="khong"></span><span><b>${esc(b.t)}</b><small>${esc(b.a)}</small></span><em>Đang chờ kể</em></div>`).join("");
     kq.innerHTML = moi + sau + (co.length > 7 ? `<a class="het" href="/tu-sach?q=${encodeURIComponent(o.value.trim())}">Xem cả ${co.length} cuốn</a>` : "") ||
       `<div class="goi"><b>Chưa có cuốn này trên kệ</b><p>Bạn gửi tên sách, Nam sẽ xem và kể khi tới lượt.</p><a class="nut" style="display:inline-flex;min-height:46px" href="${esc(DCN.form)}" target="_blank" rel="noopener">Yêu cầu cuốn này</a></div>`;
