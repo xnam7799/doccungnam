@@ -36,6 +36,14 @@ const nen = v => {
 nen(); addEventListener("dcn:nen", () => nen());
 $$("[data-dat-nen]").forEach(b => b.onclick = e => { const lam = () => nen(b.dataset.datNen); window.DCNx.doiNen ? window.DCNx.doiNen(lam, e) : lam() });
 
+/* ---- chế độ tối giản: tắt hình 3D và chuyển động trang trí, cho máy yếu. Lựa chọn (dcnGon) nằm trên máy người xem; mã ở đầu trang đọc nó trước khi vẽ.
+   Đổi chế độ thì tải lại trang cho mọi phần cùng theo một chế độ. Nút data-gon="1"/"0" = chọn hẳn; data-gon (không giá trị) = bật/tắt ---- */
+const GON = document.documentElement.classList.contains("gon");
+const datGon = bat => { try { bat ? localStorage.setItem("dcnGon", "1") : localStorage.removeItem("dcnGon"); sessionStorage.setItem("dcnGonBao", bat ? "1" : "0") } catch { /* máy chặn lưu */ } dem(bat ? "gon-bat" : "gon-tat"); location.reload() };
+window.DCNx.datGon = datGon;
+$$("[data-gon]").forEach(b => { const v = b.dataset.gon; b.setAttribute("aria-pressed", v === "" ? GON : (v === "1") === GON); b.onclick = () => { const muon = v === "" ? !GON : v === "1"; if (muon !== GON) datGon(muon) } });
+try { const g = sessionStorage.getItem("dcnGonBao"); if (g != null) { sessionStorage.removeItem("dcnGonBao"); setTimeout(() => bao(g === "1" ? "Đã bật chế độ tối giản: tắt hình 3D và chuyển động." : "Đã bật lại đầy đủ hiệu ứng."), 500) } } catch { /* bỏ qua */ }
+
 /* ---- xin phép dùng Google Analytics. Luật Bảo vệ dữ liệu cá nhân 2025: phải hỏi trước, im lặng không phải là đồng ý, đổi ý lúc nào cũng được ---- */
 const daChon = () => kho.lay("dcnDem", null);
 const gaBat = () => {
@@ -340,7 +348,7 @@ if (TRANG === "nghe") (async () => {
 "use strict";
 const X = window.DCNx; if (!X) return;
 const { $, $$, esc, ic, kho, sach, the, anhNho, bao, chep, dem } = X, TRANG = document.body.dataset.trang || "", GOC = document.documentElement;
-const GIAM = matchMedia("(prefers-reduced-motion: reduce)").matches, CHUOT = matchMedia("(hover:hover) and (pointer:fine)").matches, EM = "cubic-bezier(.2,.8,.25,1)";
+const GON = GOC.classList.contains("gon"), GIAM = GON || matchMedia("(prefers-reduced-motion: reduce)").matches, CHUOT = matchMedia("(hover:hover) and (pointer:fine)").matches, EM = "cubic-bezier(.2,.8,.25,1)";
 const ngayVN = l => new Date(Date.now() + 7 * 3600e3 + l * 864e5).toISOString().slice(0, 10), NAY = ngayVN(0);
 /* dãy số ngẫu nhiên theo hạt: cùng một ngày thì ai mở trang cũng thấy cùng câu đố */
 const gieo = s => { let a = 7; for (const c of s) a = (Math.imul(a, 31) + c.charCodeAt(0)) | 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } };
@@ -401,7 +409,7 @@ function buiSang(hero) {
   const moi = (o, dauTien) => Object.assign(o, o.g ? { x: dauTien ? Math.random() * W : -40, y: H * (.08 + Math.random() * .8), v: 16 + Math.random() * 22, z: .55 + Math.random() * .75, p: Math.random() * 6 } : { x: Math.random() * W, y: dauTien ? Math.random() * H : H + 10, v: 9 + Math.random() * 17, r: .9 + Math.random() * 2.3, z: .3 + Math.random() * .9, p: Math.random() * 6 });
   co(); for (let i = 0; i < (NHO ? 16 : 34); i++) hat.push(moi({}, true)); for (let i = 0; i < (NHO ? 3 : 6); i++) hat.push(moi({ g: 1 }, true));
   const ve = t => {
-    if (!chay) return; requestAnimationFrame(ve); const d = Math.min(.05, (t - truoc) / 1000 || .016); truoc = t; lx += (mx - lx) * .05; const toi = GOC.dataset.nen === "toi";
+    if (!chay) return; if (!c.isConnected) { chay = false; return } requestAnimationFrame(ve); const d = Math.min(.05, (t - truoc) / 1000 || .016); truoc = t; lx += (mx - lx) * .05; const toi = GOC.dataset.nen === "toi";
     v.setTransform(dp, 0, 0, dp, 0, 0); v.clearRect(0, 0, W, H);
     for (const o of hat) {
       o.p += d;
@@ -610,7 +618,7 @@ if (TRANG === "so-dau" && CO_DAU) (async () => {
     $("#gu-loi").textContent = `Bạn mở nhiều nhất ở kệ ${$("span", cot[0]).textContent}.` + (chua.length ? ` Còn ${chua.length} kệ bạn chưa ghé, bấm vào tên kệ để xem thử.` : " Kệ nào bạn cũng đã ghé.");
   }
   $("[data-xoa-so]")?.addEventListener("click", () => {
-    const d = X.hopMoi(`<h2>Xóa hết ghi nhớ trên máy này?</h2><p>Cuốn đã lưu, cuốn đã mở, con dấu, tờ lịch và kết quả trò chơi sẽ mất, không lấy lại được. Màu nền và lựa chọn về Google Analytics được giữ nguyên.</p><div class="day-nut" style="margin-top:20px"><button class="nut nguy" type="button" data-xoa-that>Xóa hết</button><button class="nut phu" type="button" data-dong>Thôi, giữ lại</button></div>`, "Xóa ghi nhớ trên máy này");
+    const d = X.hopMoi(`<h2>Xóa hết ghi nhớ trên máy này?</h2><p>Cuốn đã lưu, cuốn đã mở, con dấu, tờ lịch và kết quả trò chơi sẽ mất, không lấy lại được. Màu nền, chế độ tối giản và lựa chọn về Google Analytics được giữ nguyên.</p><div class="day-nut" style="margin-top:20px"><button class="nut nguy" type="button" data-xoa-that>Xóa hết</button><button class="nut phu" type="button" data-dong>Thôi, giữ lại</button></div>`, "Xóa ghi nhớ trên máy này");
     $("[data-xoa-that]", d).onclick = () => { for (const q of ["dcnXem", "dcnNgay", "dcnDoan", "dcnLuu", "dcnLich", "dcnDau", "dcnSo", "dcnDoc", "dcnCho", "dcnKe"]) try { localStorage.removeItem(q) } catch { /* máy chặn lưu thì cũng không có gì để xóa */ } location.reload() };
   });
 })();
@@ -717,11 +725,24 @@ if (bai) {
 
 /* ---- phần có sẵn trong trang: hiện dần khi cuộn tới, dải câu mở đầu chỉ trôi khi đang trên màn hình ---- */
 hien($$(".lich,.dau2,.chay-m"));
-/* sách 3D ở đầu trang chủ: chỉ tải three.js khi trang đã xong, máy có WebGL2, khách không bật giảm chuyển động / tiết kiệm dữ liệu */
-if (X.vong && !GIAM && window.WebGL2RenderingContext && !(navigator.connection && navigator.connection.saveData) && !(navigator.deviceMemory < 3)) {
-  const veDuoc = () => { try { const c = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true }); if (!c) return false; c.getExtension("WEBGL_lose_context")?.loseContext(); return true } catch { return false } };   // thử trước khi tải 670 KB: máy không vẽ được bằng card đồ họa thì khỏi tải
-  const tai = () => veDuoc() && import(`/s/ba.js?v=${(window.DCN || {}).v || ""}`).then(m => m.vong($(".vong"), X.vong)).catch(() => { /* không tải được thì vòng sách phẳng vẫn chạy */ });
-  const hen = () => { const o = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { o.disconnect(); window.requestIdleCallback ? requestIdleCallback(tai, { timeout: 1800 }) : setTimeout(tai, 350) } }, { rootMargin: "160px" }); o.observe($(".vong")) };   // khách chưa cuộn tới vòng sách thì chưa tải
+/* cảnh 3D (three.js): chỉ tải khi trang đã xong, máy có WebGL2, khách không bật giảm chuyển động / chế độ tối giản / tiết kiệm dữ liệu.
+   Cảnh nào tới gần màn hình mới dựng cảnh đó. Máy vẽ chậm thì cảnh tự gỡ và khách được mời bật chế độ tối giản (một lần mỗi phiên). */
+if (!GIAM && window.WebGL2RenderingContext && !(navigator.connection && navigator.connection.saveData) && !(navigator.deviceMemory < 3)) {
+  let duoc; const veDuoc = () => duoc ??= (() => { try { const c = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true }); if (!c) return false; c.getExtension("WEBGL_lose_context")?.loseContext(); return true } catch { return false } })();   // thử trước khi tải 670 KB: máy không vẽ được bằng card đồ họa thì khỏi tải
+  const V = (window.DCN || {}).v || "", canh = () => import(`/s/canh.js?v=${V}`);
+  const moiGon = () => {
+    try { if (sessionStorage.getItem("dcnGonHoi")) return; sessionStorage.setItem("dcnGonHoi", "1") } catch { return }
+    const h = document.createElement("div"); h.className = "moi-gon"; h.setAttribute("role", "status");
+    h.innerHTML = `<span>Máy đang vẽ hơi chậm nên Nam tắt bớt hình 3D. Bạn muốn bật chế độ tối giản cho nhẹ máy không?</span><button class="nut nho" type="button">Bật tối giản</button><button class="tron" type="button" aria-label="Đóng">${ic("dong")}</button>`;
+    document.body.append(h); h.children[1].onclick = () => X.datGon(true); h.children[2].onclick = () => h.remove(); setTimeout(() => h.remove(), 16000);
+  };
+  const khiGan = (el, lam, le = "160px") => { if (!el) return; const o = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { o.disconnect(); const chay = () => { if (veDuoc()) lam().catch(() => { /* không tải được thì phần phẳng vẫn chạy */ }) }; window.requestIdleCallback ? requestIdleCallback(chay, { timeout: 1800 }) : setTimeout(chay, 350) } }, { rootMargin: le }); o.observe(el) };   // khách chưa cuộn tới thì chưa tải
+  const hen = () => {
+    if (X.vong) khiGan($(".vong"), () => import(`/s/ba.js?v=${V}`).then(m => m.vong($(".vong"), X.vong)));
+    khiGan($(".hero"), () => canh().then(m => { if (m.giayBay($(".hero"), { cham: moiGon })) $(".hero .bui")?.remove() }));
+    khiGan($("#vong-xoay"), () => canh().then(m => m.vongXoay($("#vong-xoay"), { cham: moiGon })), "420px");
+    khiGan($("[data-s3]"), () => canh().then(m => m.sachCam($("[data-s3]"), { cham: moiGon })));
+  };
   document.readyState === "complete" ? hen() : addEventListener("load", hen, { once: true });
 }
 /* màn hình hẹp: khách đang ở tờ lịch hay trò chơi thì thẻ giới thiệu ở đáy tự cất xuống, để không che mất nút bấm */
