@@ -33,7 +33,7 @@ if (hoiVien()) $$("[data-hv]").forEach(a => { a.textContent = "Phòng nghe" });
 
 /* ---- dữ liệu sách (chỉ tải khi cần) ---- */
 let hua;
-const sach = () => hua || (hua = fetch(`/s/sach.json?v=${DCN.v}`).then(r => r.json()).then(d => { for (const b of d.sach) b.x = " " + fold(`${b.t} ${b.a}`).replace(/[^a-z0-9]+/g, " ") + " "; for (const b of d.cho) b.x = " " + fold(`${b.t} ${b.a}`).replace(/[^a-z0-9]+/g, " ") + " "; return d }));
+const sach = () => hua || (hua = fetch(`/s/sach.json?v=${DCN.v}`).then(r => r.json()).then(d => { for (const b of d.sach) b.x = " " + fold(`${b.t} ${b.a}`).replace(/[^a-z0-9]+/g, " ") + " "; for (const b of d.cho) b.x = " " + fold(`${b.t} ${b.a}`).replace(/[^a-z0-9]+/g, " ") + " "; return d }).catch(e => { hua = null; throw e }));
 const khop = (b, q) => q.split(" ").every(w => b.x.includes(w));
 const chuan = s => fold(s).replace(/[^a-z0-9]+/g, " ").trim();
 const anhNho = b => b.b ? `/bia/nho/${b.n}.webp` : "";
@@ -53,7 +53,9 @@ if (hopTim) {
   async function ve() {
     const q = chuan(o.value); chon = -1;
     if (!q) { kq.innerHTML = goiY; return }
-    const d = await sach(); if (chuan(o.value) !== q) return;
+    let d; const cham = setTimeout(() => { kq.innerHTML = `<div class="goi"><p>Đang mở tủ sách…</p></div>` }, 250);
+    try { d = await sach() } catch { kq.innerHTML = `<div class="goi"><b>Mạng đang chập chờn</b><p>Bạn gõ lại giúp Nam sau vài giây nhé.</p></div>`; return } finally { clearTimeout(cham) }
+    if (chuan(o.value) !== q) return;
     const diem = b => (b.x.startsWith(" " + q) ? 0 : b.x.includes(" " + q) ? 1 : 2) + (b.v ? 0 : .5);
     const co = d.sach.filter(b => khop(b, q)).sort((a, b) => diem(a) - diem(b)), cho = d.cho.filter(b => khop(b, q));
     const moi = co.slice(0, 7).map(b => `<a href="/sach/${b.s}">${b.b ? `<img src="${anhNho(b)}" alt="">` : '<span class="khong"></span>'}<span><b>${esc(b.t)}</b><small>${esc(b.a)}</small></span><em>${b.v ? phut(b.l) : "Sắp lên video"}</em></a>`).join("");
