@@ -11,11 +11,11 @@ const phut = s => `${Math.max(1, Math.round(s / 60))} phút`;
 const mmss = t => isFinite(t) ? `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}` : "0:00";
 /* đếm lượt bấm: GoatCounter (không cookie) luôn chạy; Google Analytics chỉ chạy khi người xem đã bấm Đồng ý (phần "xin phép" ở dưới).
    Tên việc trong Analytics: xem_video, xem_het_video, bam_mua_sach… kèm content_id = cuốn nào (có sẵn trong báo cáo, khỏi khai thêm). */
-const GA = DCN.ga, VIEC = { "xem-": "xem_video", "het-": "xem_het_video", "doc-het-": "doc_het_bai", "nghe-thu-": "nghe_thu", "nghe-": "nghe_tron", "luu-": "luu_sach", "mua-": "bam_mua_sach", "tiktok-": "bam_tiktok", "youtube-": "bam_youtube", "qc-": "bam_gioi_thieu" };
+const GA = DCN.ga, VIEC = { "xem-": "xem_video", "het-": "xem_het_video", "doc-het-": "doc_het_bai", "nghe-thu-": "nghe_thu", "nghe-": "nghe_tron", "luu-": "luu_sach", "mua-": "bam_mua_sach", "tiktok-": "bam_tiktok", "youtube-": "bam_youtube", "qc-": "bam_gioi_thieu", "cho-": "cho_sach" };
 let gaChay = false;
 const gaGui = (viec, them) => { if (gaChay) try { window.gtag("event", viec, them) } catch { /* bỏ qua */ } };
 const gaViec = (ten, tieude) => { const d = Object.keys(VIEC).find(k => ten.startsWith(k)); gaGui(d ? VIEC[d] : ten.replace(/-/g, "_"), d ? { content_type: VIEC[d], content_id: ten.slice(d.length), ...(/^(xem|het)-$/.test(d) && { video_title: tieude }) } : {}) };
-const dem = (ten, tieude) => { try { window.goatcounter?.count?.({ path: ten, title: tieude || ten, event: true }) } catch { /* bỏ qua */ } gaViec(ten, tieude) };
+const dem = (ten, tieude) => { try { window.goatcounter?.count?.({ path: ten, title: tieude || ten, event: true }) } catch { /* bỏ qua */ } gaViec(ten, tieude); document.dispatchEvent(new CustomEvent("dcn:dem", { detail: ten })) };
 document.addEventListener("click", e => { const a = e.target.closest?.("[data-goatcounter-click]"); if (a) gaViec(a.dataset.goatcounterClick, a.textContent.trim()) }, true);
 const cookie = k => (document.cookie.match(new RegExp("(?:^|; )" + k + "=([^;]*)")) || [])[1];
 const hoiVien = () => { const h = cookie("dcn_hv"); return h ? decodeURIComponent(h) : "" };
@@ -75,7 +75,9 @@ const anhNho = b => b.b ? `/bia/nho/${b.n}.webp` : "";
 const theBia = (b, tai = "lazy") => b.b ? `<span class="q" style="--r:${b.r || .667}"><img src="${anhNho(b)}" alt="" loading="${tai}" decoding="async"></span>` : `<span class="bia-chu" style="--c:${esc(b.c || "#5a4396")}">${esc(b.t)}</span>`;
 const chuaCo = b => b.o ? "Có trên TikTok" : "Sắp lên video";
 const hangDuoi = b => b.v ? `<span class="hd">${b.d ? `<span class="sao" style="--s:${b.d}" aria-label="${String(b.d).replace(".", ",")} trên 5 sao"></span>` : ""}${phut(b.l)}</span>` : `<span class="hd"><span class="sap">${chuaCo(b)}</span></span>`;
-const the = b => `<a class="sa" href="/sach/${b.s}"><span class="bia">${theBia(b)}</span><b>${esc(b.t)}</b><small>${esc(b.a) || "&nbsp;"}</small>${hangDuoi(b)}</a>`;
+const sang = c => { const v = parseInt((c || "").slice(1), 16), k = x => { x /= 255; return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4 }; return .2126 * k(v >> 16 & 255) + .7152 * k(v >> 8 & 255) + .0722 * k(v & 255) > .3 };
+const gay = b => `--c:${esc(b.c || "#5a4396")};--gw:${Math.max(30, Math.min(58, Math.round(26 + (b.l || 200) / 60 * 3.1)))}px;--gh:${(+b.n * 37 % 17 / 100).toFixed(2)}`;
+const the = b => `<a class="sa${sang(b.c) ? " sg" : ""}" style="${gay(b)}" href="/sach/${b.s}"><span class="bia">${theBia(b)}</span><b>${esc(b.t)}</b><small>${esc(b.a) || "&nbsp;"}</small>${hangDuoi(b)}</a>`;
 
 /* ---- chuyển trang mượt: bìa vừa bấm bay sang trang sách ---- */
 const thoiBay = () => { document.documentElement.classList.remove("bay"); $$('a img[style*="view-transition-name"]').forEach(x => x.style.viewTransitionName = "") };
@@ -122,8 +124,12 @@ $$("[data-hang]").forEach(m => {
 
 /* ---- hộp mời cà phê (mã QR chỉ hiện khi bấm) ---- */
 const hopMoi = (html, nhan) => { const d = document.createElement("dialog"); d.setAttribute("aria-label", nhan); d.innerHTML = `<div class="hop"><button class="tat" type="button" aria-label="Đóng" data-dong>${ic("dong")}</button>${html}</div>`; d.addEventListener("click", e => { if (e.target === d || e.target.closest("[data-dong]")) d.close() }); d.addEventListener("close", () => { d.remove(); document.body.classList.remove("khoa") }); document.body.append(d); d.showModal(); document.body.classList.add("khoa"); return d };
+window.DCNx.hopMoi = hopMoi;
 const maQR = () => DCN.qr ? `<img class="qr" src="${esc(DCN.qr)}" alt="Mã QR chuyển khoản cho Nam" width="687" height="704">` : `<p>Mã QR đang được cập nhật. Bạn viết thư tới ${esc(DCN.mail)} nhé.</p>`;
 $$("[data-ca-phe]").forEach(b => b.onclick = () => { dem("mo-qr-ca-phe", "Mở mã QR mời cà phê"); hopMoi(`<h2>Mời Nam một ly cà phê</h2><p>Quét mã bằng ứng dụng ngân hàng hoặc ví điện tử. Mọi sự ủng hộ đều giúp Nam kể thêm được nhiều cuốn nữa.</p>${maQR()}<p>Nội dung chuyển khoản gợi ý: <code>${esc(DCN.ck)}</code></p>`, "Mời Nam một ly cà phê") });
+/* trang điều khoản: mã số thuế chỉ hiện khi bấm (máy quét trang không nhặt được), in ra thì hiện sẵn */
+const hienSo = () => $$("[data-so]").forEach(o => { o.textContent = [...o.dataset.so].reverse().join(""); o.removeAttribute("data-so") });
+$$("[data-hien-so]").forEach(b => b.onclick = hienSo); $$("[data-in]").forEach(b => b.onclick = () => { hienSo(); print() });
 $$("[data-chep-thu]").forEach(b => b.onclick = () => chep(DCN.mail, "Đã chép địa chỉ thư"));
 
 /* ---- quảng cáo ----
@@ -164,19 +170,20 @@ const doiLuu = s => { const d = luu(), co = d.includes(s); kho.ghi("dcnLuu", co 
 
 /* ================= TỦ SÁCH ================= */
 if (TRANG === "tu-sach") (async () => {
-  const loc = $("#loc"), luoi = $("#luoi"), them = $("#them"), so = $("#so"), go = $("#q"), xep = $("#xep"), mc = $(".man-che"), MOI = 24;
+  const loc = $("#loc"), luoi = $("#luoi"), them = $("#them"), so = $("#so"), go = $("#q"), xep = $("#xep"), mc = $(".man-che"); let MOI = 24, D = null;
+  window.DCNx.kieuKe = g => { MOI = g ? 72 : 24; if (D) ve() };
   const f = { ke: "", tt: "", q: "", xep: "moi", video: false, luu: false }; let hien = MOI;
   const ten = n => { const i = $(`input[name=${n}]:checked`, loc); return i && i.value ? i.dataset.t : "" };
   const doc = () => { const p = new URLSearchParams(location.search); f.ke = p.get("ke") || ""; f.tt = p.get("tt") || ""; f.q = p.get("q") || ""; f.xep = p.get("xep") || "moi"; f.video = p.has("video"); f.luu = p.has("luu") };
   const dat = () => { for (const n of ["ke", "tt"]) ($(`input[name=${n}][value="${CSS.escape(f[n])}"]`, loc) || $(`input[name=${n}][value=""]`, loc)).checked = true; $("[name=video]", loc).checked = f.video; $("[name=luu]", loc).checked = f.luu; go.value = f.q; xep.value = f.xep; if (!xep.value) xep.value = f.xep = "moi" };
   const url = () => { const p = new URLSearchParams(); if (f.q) p.set("q", f.q); if (f.ke) p.set("ke", f.ke); if (f.tt) p.set("tt", f.tt); if (f.xep !== "moi") p.set("xep", f.xep); if (f.video) p.set("video", "1"); if (f.luu) p.set("luu", "1"); const s = p.toString(); History.prototype.replaceState.call(history, null, "", "/tu-sach" + (s ? "?" + s : "")) };
-  const D = await sach(), thu = new Map(D.sach.map((b, i) => [b.s, i]));
+  D = await sach(); const thu = new Map(D.sach.map((b, i) => [b.s, i]));
   const XEP = { moi: (a, b) => thu.get(a.s) - thu.get(b.s), sao: (a, b) => (b.d || 0) - (a.d || 0) || thu.get(a.s) - thu.get(b.s), ten: (a, b) => a.t.localeCompare(b.t, "vi"), ngan: (a, b) => (b.v - a.v) || a.l - b.l };
   function kq(bo = {}) { const g = { ...f, ...bo }, q = chuan(g.q), l = g.luu ? luu() : null; return D.sach.filter(b => (!g.ke || b.k.includes(g.ke)) && (!g.tt || b.m.includes(g.tt)) && (!g.video || b.v) && (!l || l.includes(b.s)) && (!q || khop(b, q))) }
   function ve(giu) {
     if (!giu) hien = MOI;
     const R = kq().sort(XEP[f.xep] || XEP.moi), cho = f.q ? D.cho.filter(b => khop(b, chuan(f.q))) : [];
-    let h = R.slice(0, hien).map((b, i) => the(b) + ((i + 1) % MOI === 0 && i + 1 < R.length ? `<aside class="qc" data-o="${i + 1}" aria-label="Quảng cáo"></aside>` : "")).join("");
+    const coQC = !luoi.classList.contains("gay"); let h = R.slice(0, hien).map((b, i) => the(b) + (coQC && (i + 1) % 24 === 0 && i + 1 < R.length ? `<aside class="qc" data-o="${i + 1}" aria-label="Quảng cáo"></aside>` : "")).join("");
     if (!R.length) h = `<div class="trong-kq"><h3>${f.luu && !f.q ? "Bạn chưa lưu cuốn nào" : cho.length ? "Cuốn này đang chờ Nam kể" : "Không có cuốn nào khớp"}</h3><p>${f.luu && !f.q ? "Mở một cuốn rồi bấm “Lưu lại”, cuốn đó sẽ nằm ở đây." : cho.length ? cho.slice(0, 3).map(b => esc(b.t) + (b.a ? " – " + esc(b.a) : "")).join("; ") + ". Video đang tới lượt làm." : "Bạn thử bỏ bớt lựa chọn, hoặc gửi tên sách để Nam kể khi tới lượt."}</p><div class="day-nut" style="justify-content:center"><button class="nut phu" type="button" data-xoa>Xóa hết lựa chọn</button>${f.luu || cho.length ? "" : `<a class="nut" href="${esc(DCN.form)}" target="_blank" rel="noopener">Yêu cầu cuốn này</a>`}</div></div>`;
     luoi.innerHTML = h;
     $$(".qc", luoi).forEach(o => { if (HV) return o.remove(); const m = $("#gg-mau"); if (m) { o.className = "qc gg"; o.innerHTML = m.innerHTML; try { (window.adsbygoogle = window.adsbygoogle || []).push({}) } catch { /* bỏ qua */ } } else window.dcnQC?.(o) });
@@ -293,7 +300,14 @@ if (TRANG === "nghe") (async () => {
     n.disabled = false;
   }
   $("form", hop)?.addEventListener("submit", vao);
-  const dangKy = () => { dem("mo-dang-ky-hv", "Mở hướng dẫn thành hội viên"); hopMoi(`<h2>Thành hội viên</h2><p>${esc(DCN.gia)}. Hai bước:</p><ol><li>Quét mã, chuyển khoản với nội dung <code>HOI VIEN + tên bạn</code>.${maQR()}</li><li>Gửi thư tới <a href="mailto:${esc(DCN.mail)}?subject=${encodeURIComponent("Hội viên Đọc cùng Nam")}&body=${encodeURIComponent("Tên người chuyển khoản:\nGiờ chuyển khoản:\n")}">${esc(DCN.mail)}</a>, ghi tên người chuyển và giờ chuyển. Nam gửi lại mã hội viên cho bạn.</li></ol><p>Có mã rồi, bạn nhập một lần trên mỗi máy là nghe được.</p>`, "Thành hội viên") };
+  /* trả tiền: có trang điều khoản (DCN.dk = ngày áp dụng) thì xem gói + đồng ý trước, mã QR hiện ở bước sau */
+  const traTien = () => `<ol><li>Quét mã, chuyển khoản với nội dung <code>HOI VIEN + tên bạn</code>.${maQR()}</li><li>Gửi thư tới <a href="mailto:${esc(DCN.mail)}?subject=${encodeURIComponent("Hội viên Đọc cùng Nam")}&body=${encodeURIComponent(`Tên người chuyển khoản:\nGiờ chuyển khoản:\n${DCN.dk ? `\nTôi đã đọc và đồng ý điều khoản ngày ${DCN.dk} ở https://doccungnam.com/dieu-khoan\n` : ""}`)}">${esc(DCN.mail)}</a>, ghi tên người chuyển và giờ chuyển. Nam gửi lại mã hội viên cho bạn${DCN.dk ? " trong 24 giờ" : ""}.</li></ol><p>Có mã rồi, bạn nhập một lần trên mỗi máy là nghe được.</p>`;
+  const dangKy = () => {
+    dem("mo-dang-ky-hv", "Mở hướng dẫn thành hội viên"); if (!DCN.dk) return hopMoi(`<h2>Thành hội viên</h2><p>${esc(DCN.gia)}. Hai bước:</p>${traTien()}`, "Thành hội viên");
+    const h = hopMoi(`<h2>Thành hội viên</h2><div class="than"><ul class="goi-hv"><li><span>Bạn được</span><b>Nghe trọn mọi cuốn, không quảng cáo</b></li><li><span>Giá</span><b>${esc(DCN.gia)}</b></li><li><span>Thời hạn</span><b>30 ngày từ khi nhận mã</b></li><li><span>Gia hạn</span><b>Không tự gia hạn, không tự trừ tiền</b></li><li><span>Hoàn tiền</span><b><a href="/dieu-khoan#hoan-tien" target="_blank">Xem khi nào được hoàn</a></b></li><li><span>Người bán</span><b><a href="/dieu-khoan#nguoi-ban" target="_blank">Xem thông tin người bán</a></b></li></ul>
+<label class="tich"><input type="checkbox"><span>Tôi đã đọc và đồng ý <a href="/dieu-khoan" target="_blank">điều khoản</a>.</span></label><button class="nut rong" type="button" disabled>Xem mã QR để trả tiền</button></div>`, "Thành hội viên"), n = $(".nut.rong", h);
+    $("input", h).onchange = e => { n.disabled = !e.target.checked }; n.onclick = () => { dem("xem-ma-qr-hv", "Xem mã QR hội viên"); $(".than", h).innerHTML = `<p>${esc(DCN.gia)}. Hai bước:</p>${traTien()}`; h.firstElementChild.scrollTop = 0 };
+  };
   document.addEventListener("click", e => { if (e.target.closest("[data-dang-ky]")) dangKy() });
   const thanh = $("#keo"), gio = $("#gio"), dai = $("#dai"), pp = $("#pp");
   function phat(j) {
@@ -482,6 +496,8 @@ async function rutSach() {
   d.addEventListener("click", e => { if (e.target.closest("[data-dong]")) d.close() }); d.addEventListener("close", () => { luot++; d.remove(); document.body.classList.remove("khoa") }); document.body.append(d); d.showModal(); document.body.classList.add("khoa"); chia();
 }
 $$("[data-ngau]").forEach(b => b.onclick = rutSach);
+/* choi.js (nối ngay sau) dùng lại các hàm này */
+Object.assign(X, { gieo, xao, doi, mocSach, daMo, vun, hien, thay, rutSach, NAY, ngayVN, GIAM, CHUOT, EM });
 
 /* ================= TRANG MỘT CUỐN ================= */
 if (TRANG === "sach") {
@@ -513,4 +529,201 @@ if (thay) $$(".tt,.dai-nghe,.nghe-bao").forEach(o => thay.observe(o));
 $$("#song rect").forEach((c, i) => c.style.setProperty("--k", (i * 7) % 13));
 /* số cuốn trên kệ đếm dần lên */
 if (!GIAM) $$("[data-dem]").forEach(o => { const n = +o.dataset.dem, t0 = performance.now(), v = t => { const p = Math.min(1, (t - t0) / 950); o.textContent = Math.round(n * (1 - (1 - p) ** 3)); if (p < 1) requestAnimationFrame(v) }; requestAnimationFrame(v) });
+})();
+
+/* ================= GÓC CHƠI + SỔ DẤU (đợt 2, 26/12/2026) =================
+   Nối sau dong.js khi dựng trang. Tờ lịch xé mỗi ngày, chọn một trong hai, sổ dấu, kệ gáy sách, đọc tiếp chỗ dừng, bấm chờ sách.
+   Ghi nhớ thêm trên máy người xem: dcnLich, dcnDau, dcnSo, dcnDoc, dcnKe, dcnCho (có trong bảng của trang chính sách).
+   Ai bật "giảm chuyển động" thì bỏ phần diễn, giữ phần bấm. */
+(() => {
+"use strict";
+const X = window.DCNx; if (!X || !X.xao) return;
+const { $, $$, esc, ic, kho, sach, anhNho, bao, chep, dem, xao, doi, mocSach, daMo, vun, hien, thay, NAY, ngayVN, GIAM, CHUOT, EM } = X, TRANG = document.body.dataset.trang || "";
+const DAU = [["mo1","Trang đầu tiên","Mở một cuốn sách","sach",0,"mo",1],["mo5","Mọt sách tập sự","Mở 5 cuốn sách","sach",0,"mo",5],["mo20","Mọt sách","Mở 20 cuốn sách","sach",0,"mo",20],["mo50","Thủ thư","Mở 50 cuốn sách","sach",0,"mo",50],["xem1","Khán giả","Xem một video Nam kể","phim",0,"xem",1],["xem10","Khán giả ruột","Xem 10 video Nam kể","phim",0,"xem",10],["doc1","Tới chữ cuối cùng","Đọc hết một bài Nam kể","ok",1,"doc",1],["nghe1","Lắng tai","Nghe thử một cuốn","tai",1,"nghe",1],["luu3","Kệ riêng","Lưu 3 cuốn vào tủ của bạn","tim2",1,"luu",3],["ke5","Đi khắp các kệ","Mở sách ở 5 kệ khác nhau","loc",1,"ke",5],["viet5","Yêu tiếng Việt","Mở 5 cuốn văn học Việt Nam","tim2",1,"viet",5],["cho1","Người chờ sách","Bấm chờ một cuốn Nam sắp kể","gio",1,"cho",1],["ngay3","Ba ngày liền","Ghé trang 3 ngày liên tiếp","nang",2,"ngay",3],["ngay7","Một tuần liền","Ghé trang 7 ngày liên tiếp","nang",2,"ngay",7],["lich1","Tờ lịch đầu tiên","Xé một tờ lịch ở trang chủ","lich",2,"lich",1],["lich7","Bảy tờ lịch","Xé lịch 7 ngày liên tiếp","lich",2,"lichLien",7],["dem","Cú đêm","Ghé trang sau 11 giờ đêm","trang",2,"cu",1],["doan1","Thử tài","Chơi hết năm câu đoán sách","tim",3,"doan",5],["doan5","Đoán đâu trúng đó","Đoán đúng cả năm câu trong một ngày","tim",3,"doanDung",5],["dau1","Cầm cân nảy mực","Chơi xong một lượt chọn một trong hai","cup",3,"dau",1]], BT_DAU = {"cup":"<path d=\"M8 4.5h8V10a4 4 0 0 1-8 0z\"/><path d=\"M8 6.3H5.3a2.8 2.8 0 0 0 2.9 3.9M16 6.3h2.700a2.8 2.8 0 0 1-2.9 3.9M12 14v3.300M8.5 20h7M9.8 17.3h4.400\"/>","gio":"<circle cx=\"12\" cy=\"12\" r=\"8.300\"/><path d=\"M12 7.500V12l3 2\"/>","lich":"<rect x=\"4\" y=\"5.5\" width=\"16\" height=\"14.5\" rx=\"2.2\"/><path d=\"M4 10.2h16M8.5 3.5v4M15.5 3.5v4\"/>","loc":"<path d=\"M4 7h9M17 7h3M4 17h3M11 17h9\"/><circle cx=\"15\" cy=\"7\" r=\"2\"/><circle cx=\"9\" cy=\"17\" r=\"2\"/>","nang":"<circle cx=\"12\" cy=\"12\" r=\"4.200\"/><path d=\"M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.500 1.500M16.900 16.900l1.500 1.500M5.600 18.400l1.500-1.500M16.900 7.100l1.500-1.500\"/>","ok":"<path d=\"M5 12.5l4.5 4.5L19 7.5\"/>","phim":"<rect x=\"6.500\" y=\"3\" width=\"11\" height=\"18\" rx=\"2.400\"/><path d=\"M10.500 9.200v5.600l4.300-2.800z\"/>","sach":"<path d=\"M12 6.200C10.200 4.800 7.500 4.300 4 4.500v13.800c3.500-.2 6.200.3 8 1.700 1.800-1.400 4.500-1.900 8-1.700V4.500c-3.500-.2-6.200.3-8 1.700zM12 6.200V20\"/>","tai":"<path d=\"M4 15v-3a8 8 0 0 1 16 0v3\"/><rect x=\"3.2\" y=\"14\" width=\"4.6\" height=\"6.4\" rx=\"1.8\"/><rect x=\"16.2\" y=\"14\" width=\"4.6\" height=\"6.4\" rx=\"1.8\"/>","tim":"<circle cx=\"10.8\" cy=\"10.8\" r=\"6.6\"/><path d=\"M15.8 15.8L20.5 20.5\"/>","tim2":"<path d=\"M12 20s-7.6-4.6-7.6-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.6 2.6C19.6 15.4 12 20 12 20z\"/>","trang":"<path d=\"M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z\"/>"}, CO_DAU = Array.isArray(DAU);  /* build_site.py chép bảng DAU của trang.py vào đây: [mã, tên, việc cần làm, biểu tượng, nhóm màu, số liệu, mức cần] */
+const gioVN = () => new Date(Date.now() + 7 * 3600e3), THU = ["Chủ nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+const bam = s => { let a = 2166136261; for (let i = 0; i < s.length; i++) a = Math.imul(a ^ s.charCodeAt(i), 16777619); a ^= a >>> 15; a = Math.imul(a, 0x2c1b3c6d); return (a ^ (a >>> 12)) >>> 0 };
+const tungChu = (o, tre = 120) => { if (GIAM || !o) return; o.innerHTML = o.textContent.split(" ").map(w => `<span style="display:inline-block">${esc(w)}</span>`).join(" "); $$("span", o).forEach((w, i) => w.animate([{ opacity: 0, transform: "translateY(9px)" }, { opacity: 1, transform: "none" }], { duration: 380, delay: tre + i * 32, easing: EM, fill: "backwards" })) };
+const noiVao = (o, tre = 0) => { if (!GIAM && o) o.animate([{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], { duration: 440, delay: tre, easing: EM, fill: "backwards" }) };
+const demLen = (o, n) => { if (!o) return; if (GIAM || !n) { o.textContent = n; return } const t0 = performance.now(), v = t => { const p = Math.min(1, (t - t0) / 900); o.textContent = Math.round(n * (1 - (1 - p) ** 3)); if (p < 1) requestAnimationFrame(v) }; requestAnimationFrame(v) };
+const coSan = b => b.b && (b.v || b.o);  /* cuốn có bìa và đã có video ở YouTube hoặc TikTok */
+const khoe = async (chu, neo) => { const u = location.origin + "/" + neo; if (navigator.share && !CHUOT) { try { await navigator.share({ text: chu, url: u }) } catch { /* người xem đóng hộp */ } } else chep(chu + "\n" + u, "Đã chép, bạn dán cho bạn bè nhé") };
+
+/* ================= SỔ DẤU: mỗi việc làm trên trang được đóng một con dấu ================= */
+const soLuu = () => kho.lay("dcnSo", {}), dauCo = () => kho.lay("dcnDau", {});
+const themSo = (k, v) => { const s = soLuu(), a = s[k] || []; if (a.includes(v)) return false; s[k] = [v, ...a].slice(0, 80); kho.ghi("dcnSo", s); return true };
+/* số liệu để xét dấu, tính từ những thứ đang nằm trên máy; D (danh sách sách) có thì tính thêm được số kệ đã ghé */
+function soLieu(D) {
+  const s = soLuu(), xem = daMo(), ng = kho.lay("dcnNgay", null), dn = kho.lay("dcnDoan", null), li = kho.lay("dcnLich", null), r = dn && dn.d === NAY ? dn.r : [];
+  const o = { mo: xem.length, luu: kho.lay("dcnLuu", []).length, xem: (s.x || []).length, nghe: (s.g || []).length, doc: (s.d || []).length, cho: kho.lay("dcnCho", []).length, ngay: ng ? ng.n : 0,
+    lich: li ? li.c : 0, lichLien: li && (li.d === NAY || li.d === ngayVN(-1)) ? li.n : 0, cu: s.cu || 0, doan: r.length, doanDung: r.reduce((a, b) => a + b, 0), dau: s.dau || 0 };
+  if (D) { const ma = new Map(D.map(b => [b.s, b])), mo = xem.map(x => ma.get(x)).filter(Boolean); o.ke = new Set(mo.flatMap(b => b.k)).size; o.viet = mo.filter(b => b.k.includes("viet")).length }
+  return o;
+}
+const DEFS = '<svg id="dau-defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="dau-vong" d="M60 10.500a49.500 49.500 0 1 1-.01 0"/><filter id="muc-dau" x="-6%" y="-6%" width="112%" height="112%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.500" result="d"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -9 0 0 0 7" result="lo"/><feComposite in="d" in2="lo" operator="in"/></filter></defs></svg>';
+const conDau = (d, lop) => `<span class="con-dau m${d[4]}${lop ? " " + lop : ""}" style="--g:${bam(d[0]) % 13 - 6}deg"><svg class="v" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56.500" stroke-width="3"/><circle cx="60" cy="60" r="41" stroke-width="1.300"/><text><textPath href="#dau-vong" textLength="304" lengthAdjust="spacing">ĐỌC CÙNG NAM • ĐỌC CÙNG NAM •</textPath></text></svg><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${BT_DAU[d[3]] || ""}</svg></span>`;
+/* thẻ báo "bạn vừa nhận con dấu": hiện lần lượt, quá ba dấu một lúc thì gộp thành một thẻ */
+let hangCho = [], dangBao = false;
+function baoDau(ds) { hangCho.push(...ds); if (!dangBao) { dangBao = true; setTimeout(keDau, 1500) } }
+function keDau() {
+  if (!hangCho.length) { dangBao = false; return } if ($("dialog[open]")) return void setTimeout(keDau, 1500);
+  const n = hangCho.length, d = DAU.find(x => x[0] === hangCho[0]); hangCho = n > 2 ? [] : hangCho.slice(1); if (!$("#dau-vong")) document.body.insertAdjacentHTML("beforeend", DEFS);
+  const o = document.createElement("div"); o.className = "dau-moi"; o.setAttribute("role", "status");
+  o.innerHTML = `<a href="/so-dau">${conDau(d, GIAM ? "" : "dong")}<span><small>${n > 2 ? "Sổ dấu của bạn vừa có thêm" : "Bạn vừa nhận con dấu"}</small><b>${n > 2 ? n + " con dấu mới" : esc(d[1])}</b><em>Mở sổ dấu</em></span></a><button class="tat" type="button" aria-label="Đóng">${ic("dong")}</button>`;
+  document.body.append(o); $(".con-dau", o).style.setProperty("--tre", ".32s"); requestAnimationFrame(() => requestAnimationFrame(() => o.classList.add("len")));
+  let hen = setTimeout(cat, 6200), xong = false; function cat() { if (xong) return; xong = true; clearTimeout(hen); o.classList.remove("len"); setTimeout(() => { o.remove(); keDau() }, 470) }
+  $(".tat", o).onclick = cat; o.addEventListener("pointerenter", () => clearTimeout(hen)); o.addEventListener("pointerleave", () => { hen = setTimeout(cat, 1800) });
+}
+function xetDau(D) {
+  if (!CO_DAU) return []; const s = soLieu(D), co = dauCo(), moi = [];
+  for (const d of DAU) if (!co[d[0]] && s[d[5]] >= d[6]) { co[d[0]] = NAY; moi.push(d[0]) }
+  if (moi.length) { co._m = [...(co._m || []), ...moi]; kho.ghi("dcnDau", co); if (TRANG !== "so-dau") baoDau(moi) }
+  return moi;
+}
+/* app.js báo mỗi lần đếm một việc (xem video, nghe thử, đọc hết bài, lưu sách): ghi lại để xét dấu */
+document.addEventListener("dcn:dem", e => {
+  const t = String(e.detail || ""); let m = t.startsWith("luu-");
+  if (t.startsWith("xem-")) m = themSo("x", t.slice(4)); else if (t.startsWith("nghe-thu-")) m = themSo("g", t.slice(9)); else if (t.startsWith("nghe-")) m = themSo("g", t.slice(5)); else if (t.startsWith("doc-het-")) m = themSo("d", t.slice(8));
+  if (m) setTimeout(xetDau, 80);
+});
+{ const h = gioVN().getUTCHours(); if (h >= 23 || h < 4) { const s = soLuu(); if (!s.cu) { s.cu = 1; kho.ghi("dcnSo", s) } } }
+
+if (TRANG === "so-dau" && CO_DAU) (async () => {
+  /* dấu nào còn thiếu thì chỉ đường tới chỗ lấy; rỗng = không có chỗ nào để bấm tới */
+  const LK = { lich: "/#lich", lichLien: "/#lich", doan: "/#doan-sach", doanDung: "/#doan-sach", dau: "/#chon-sach", cho: "/tu-sach#cho", ngay: "", cu: "" };
+  let D = null; xetDau(); try { D = (await sach()).sach; xetDau(D) } catch { /* thiếu mạng: vẫn hiện phần không cần danh sách sách */ }
+  const s = soLieu(D), co = dauCo(), vua = new Set(co._m || []); let n = 0, k = 0, gan = null;
+  for (const d of DAU) {
+    const o = $(`[data-d="${d[0]}"]`); if (!o) continue; const em = $("em", o), cd = $(".con-dau", o), ngay = co[d[0]];
+    if (ngay) { n++; o.classList.add("nhan"); em.textContent = "Nhận ngày " + ngay.split("-").reverse().map(Number).join("/"); $(".tien-d", o)?.remove(); if (vua.has(d[0])) o.classList.add("vua"); if (!GIAM) { cd.style.setProperty("--tre", (.3 + k++ * .11).toFixed(2) + "s"); cd.classList.add("dong") } }
+    else if (s[d[5]] != null) { const a = Math.min(s[d[5]], d[6]), p = a / d[6]; em.textContent = `${a}/${d[6]}`; requestAnimationFrame(() => requestAnimationFrame(() => $(".tien-d i", o)?.style.setProperty("--p", p))); if (LK[d[5]] !== "" && (!gan || p > gan.p)) gan = { d, a, p } }
+  }
+  if (co._m) { delete co._m; kho.ghi("dcnDau", co) } if (vua.size) setTimeout(() => $$(".dau-o.vua .con-dau").slice(0, 3).forEach(c => vun(c, 14)), 700 + k * 110);
+  demLen($("#so-mo"), s.mo); demLen($("#so-ngay"), s.ngay); demLen($("#so-n"), n);
+  const ke = $("#so-ke"); if (gan && ke) { const [, ten, viec, , , khoa, can] = gan.d; ke.innerHTML = `<span>Con dấu gần nhất: <b>${esc(ten)}</b>. ${esc(viec)}, bạn đang có ${gan.a}/${can}.</span><a class="lk" href="${LK[khoa] || "/tu-sach"}">${LK[khoa] ? "Tới chỗ đó" : "Mở tủ sách"}${ic("phai")}</a>` }
+  /* gu đọc: mỗi kệ một cột, dài theo số cuốn đã mở ở kệ đó */
+  const gu = $("#gu");
+  if (D && s.mo && gu) {
+    const ma = new Map(D.map(b => [b.s, b])), dm = {}; for (const x of daMo()) for (const q of ma.get(x)?.k || []) dm[q] = (dm[q] || 0) + 1;
+    const cot = $$("[data-k]", gu).sort((a, b) => (dm[b.dataset.k] || 0) - (dm[a.dataset.k] || 0)), lon = Math.max(1, ...Object.values(dm)), chua = cot.filter(a => !dm[a.dataset.k]); gu.hidden = false;
+    cot.forEach((a, i) => { const c = dm[a.dataset.k] || 0; a.parentNode.append(a); $("em", a).textContent = c ? c + " cuốn" : "Chưa ghé"; a.classList.toggle("chua", !c); a.style.setProperty("--tre", (.15 + i * .06).toFixed(2) + "s"); requestAnimationFrame(() => requestAnimationFrame(() => a.style.setProperty("--p", c / lon))) });
+    $("#gu-loi").textContent = `Bạn mở nhiều nhất ở kệ ${$("span", cot[0]).textContent}.` + (chua.length ? ` Còn ${chua.length} kệ bạn chưa ghé, bấm vào tên kệ để xem thử.` : " Kệ nào bạn cũng đã ghé.");
+  }
+  $("[data-xoa-so]")?.addEventListener("click", () => {
+    const d = X.hopMoi(`<h2>Xóa hết ghi nhớ trên máy này?</h2><p>Cuốn đã lưu, cuốn đã mở, con dấu, tờ lịch và kết quả trò chơi sẽ mất, không lấy lại được. Màu nền và lựa chọn về Google Analytics được giữ nguyên.</p><div class="day-nut" style="margin-top:20px"><button class="nut nguy" type="button" data-xoa-that>Xóa hết</button><button class="nut phu" type="button" data-dong>Thôi, giữ lại</button></div>`, "Xóa ghi nhớ trên máy này");
+    $("[data-xoa-that]", d).onclick = () => { for (const q of ["dcnXem", "dcnNgay", "dcnDoan", "dcnLuu", "dcnLich", "dcnDau", "dcnSo", "dcnDoc", "dcnCho", "dcnKe"]) try { localStorage.removeItem(q) } catch { /* máy chặn lưu thì cũng không có gì để xóa */ } location.reload() };
+  });
+})();
+
+/* ================= TỜ LỊCH HÔM NAY: mỗi ngày một cuốn, ai mở trang cũng thấy cùng một cuốn ================= */
+const lich = $("[data-lich]");
+if (lich) {
+  const to = $(".lich-to", lich), chu = $(".lich-chu", lich), nut = $("[data-xe]", lich), g = gioVN(), gio = g.getUTCHours(), thu = THU[g.getUTCDay()], ngayChu = `${thu}, ${g.getUTCDate()} tháng ${g.getUTCMonth() + 1}`;
+  const chao = gio < 4 || gio >= 23 ? "Khuya rồi mà bạn còn thức" : gio < 11 ? "Chào buổi sáng" : gio < 14 ? "Chào buổi trưa" : gio < 18 ? "Chào buổi chiều" : "Chào buổi tối";
+  const rang = (a, b, n = 14) => Array.from({ length: n * 2 + 1 }, (_, i) => `${(i / (n * 2) * 100).toFixed(1)}% ${i % 2 ? a : b}px`);
+  let L = kho.lay("dcnLich", null), hua;
+  const duLieu = () => hua || (hua = Promise.all([sach(), mocSach()]).catch(e => { hua = null; throw e }));
+  /* cuốn của một ngày = cuốn có số băm (mã sách + ngày) lớn nhất: thêm sách mới thì cuốn hôm nay gần như không đổi; tránh trùng sáu ngày liền trước */
+  const chon = (D, M) => {
+    const G = D.sach.filter(b => coSan(b) && M.m[b.n]), cu = L && L.d === NAY && G.find(b => b.n === L.b); if (cu) return cu;
+    const nhat = (lui, bo) => { const d = ngayVN(lui); return G.reduce((m, b) => bo && bo.has(b.n) ? m : !m || bam(b.n + d) > bam(m.n + d) ? b : m, null) }, bo = new Set(); for (let i = -6; i < 0; i++) bo.add(nhat(i)?.n);
+    return nhat(0, bo) || G[0];
+  };
+  $(".tren", to).innerHTML = `<span class="l-thang">Tháng ${g.getUTCMonth() + 1} · ${g.getUTCFullYear()}</span><b class="l-ngay">${g.getUTCDate()}</b><span class="l-thu">${thu}</span><span class="l-cham">Mỗi ngày một cuốn</span>`;
+  $(".lich-chao", chu).textContent = `${chao} · ${ngayChu}`;
+  const hienCuon = (b, M, dien) => {
+    const tren = $(".tren", to), moi = document.createElement("a"); moi.className = "to cuon"; moi.href = "/sach/" + b.s; moi.setAttribute("aria-label", "Cuốn của hôm nay: " + b.t);
+    moi.innerHTML = `<span class="l-thang">Cuốn của hôm nay</span><img src="/bia/${b.n}.jpg" alt="" width="391" height="620">`; to.removeAttribute("aria-hidden"); to.classList.add("da-xe"); $(".cuong", to).style.clipPath = `polygon(0 0,100% 0,${rang(12, 6).reverse().join(",")})`;
+    if (dien && !GIAM) { tren.before(moi); moi.classList.add("len"); tren.style.clipPath = `polygon(${rang(7, 1).join(",")},100% 100%,0 100%)`; tren.classList.add("xe"); tren.addEventListener("animationend", () => tren.remove(), { once: true }); setTimeout(() => vun(to, 22), 320) } else tren.replaceWith(moi);
+    const n = Math.min(L.n, 7), tre = dien ? 430 : 0;
+    chu.innerHTML = `<p class="lich-chao">Cuốn của hôm nay · ${ngayChu}</p><h2><a href="/sach/${b.s}">${esc(b.t)}</a></h2>${b.a ? `<p class="lich-tg">${esc(b.a)}</p>` : ""}<p class="lich-loi">${esc(M.m[b.n])}</p><div class="day-nut"><a class="nut" href="/sach/${b.s}">${b.v ? ic("phat", 1) + "Xem Nam kể cuốn này" : "Mở cuốn này"}</a>${CO_DAU ? '<a class="nut phu" href="/so-dau">Sổ dấu của bạn</a>' : ""}</div><p class="lich-dem"><span class="lich-chuoi" role="img" aria-label="Đã xé ${L.n} tờ liền nhau">${Array.from({ length: 7 }, (_, i) => `<i class="${i < n ? "nhan" : ""}${dien && i === n - 1 ? " vua" : ""}"></i>`).join("")}</span><span class="lich-con">${L.n > 1 ? `Bạn đã xé ${L.n} tờ liền nhau.` : "Mai ghé lại xé tờ kế nhé."} Tờ mới sau <b></b></span></p>`;
+    if (dien) { noiVao($(".lich-chao", chu), tre); noiVao($("h2", chu), tre + 60); noiVao($(".lich-tg", chu), tre + 120); tungChu($(".lich-loi", chu), tre + 200); noiVao($(".day-nut", chu), tre + 560); noiVao($(".lich-dem", chu), tre + 640) }
+    const dh = $(".lich-dem b", chu), p = x => String(x).padStart(2, "0"), tich = () => {
+      if (!dh.isConnected) return clearInterval(vong);
+      if (ngayVN(0) !== NAY) { clearInterval(vong); const c = $(".lich-con", chu); c.innerHTML = 'Đã sang ngày mới. <button class="nut-lk" type="button">Xé tờ hôm nay</button>'; $("button", c).onclick = () => location.reload(); return }
+      const c = 86400 - Math.floor((Date.now() / 1000 + 25200) % 86400); dh.textContent = `${p(Math.floor(c / 3600))}:${p(Math.floor(c / 60) % 60)}:${p(c % 60)}`;
+    }, vong = setInterval(tich, 1000); tich();
+  };
+  if (L && L.d === NAY) duLieu().then(([D, M]) => hienCuon(chon(D, M), M, false)).catch(() => { /* thiếu mạng: để nguyên tờ lịch, bấm xé sẽ thử lại */ });
+  else new IntersectionObserver((es, io) => { if (es[0].isIntersecting) { io.disconnect(); duLieu().catch(() => { /* bấm xé sẽ thử lại */ }) } }, { rootMargin: "600px 0px" }).observe(lich);
+  nut.onclick = async () => {
+    nut.disabled = true; let D, M; try { [D, M] = await duLieu() } catch { nut.disabled = false; return bao("Mạng đang chập chờn, bạn thử lại nhé") }
+    const b = chon(D, M); if (!b) { nut.disabled = false; return } L = { d: NAY, n: L && L.d === ngayVN(-1) ? L.n + 1 : 1, c: (L?.c || 0) + 1, b: b.n }; kho.ghi("dcnLich", L); dem("xe-lich", "Xé tờ lịch"); hienCuon(b, M, true); setTimeout(() => xetDau(D.sach), 1700);
+  };
+}
+
+/* ================= CHỌN MỘT TRONG HAI: tám cuốn, bảy lượt, còn lại một cuốn ================= */
+const dau2 = $("[data-dau2]");
+if (dau2) {
+  const HOI = ["Tối nay chỉ kịp nghe một cuốn. Bạn chọn cuốn nào?", "Mang theo một cuốn cho chuyến đi xa?", "Tặng một người bạn thân, bạn chọn cuốn nào?", "Cuốn nào làm bạn tò mò hơn?", "Vào bán kết rồi. Cuốn nào đi tiếp?", "Chỉ còn một suất vào chung kết.", "Chung kết. Bạn chỉ được giữ một cuốn."];
+  const san = $(".dau2-san", dau2), hoi = $(".dau2-hoi", dau2), vong = $(".dau2-vong", dau2), cay = $(".dau2-cay", dau2), daRa = new Set(); let D, M;
+  const the = (x, k) => `<button class="dau2-the" type="button" data-k="${k}" style="--ng:${k ? 1.2 : -1.2}deg"><img src="${anhNho(x)}" alt="Bìa sách ${esc(x.t)}" width="279" height="443"><b>${esc(x.t)}</b><small>${esc(x.a) || "&nbsp;"}</small><q>${esc(M.m[x.n])}</q></button>`;
+  const choi = () => {
+    let G = D.sach.filter(b => coSan(b) && M.m[b.n]); const chua = G.filter(b => !daRa.has(b.n)); if (chua.length >= 8) G = chua; else daRa.clear(); if (G.length < 8) return;
+    const tam = xao(G).slice(0, 8), nho = n => $(`img[data-n="${n}"]`, cay); let ds = tam, thang = [], i = 0, luot = 0; tam.forEach(b => daRa.add(b.n));
+    cay.innerHTML = tam.map(b => `<img src="${anhNho(b)}" alt="" data-n="${b.n}" width="34" height="51">`).join("");
+    const xong = b => {
+      const s = soLuu(); s.dau = (s.dau || 0) + 1; kho.ghi("dcnSo", s); dem("dau-sach-xong", "Chọn xong một trong hai"); nho(b.n).classList.add("nhat"); hoi.textContent = "Qua bảy lượt, cuốn ở lại với bạn là:"; vong.textContent = ""; san.onclick = null;
+      san.innerHTML = `<div class="dau2-kq"><a class="dau2-bia" href="/sach/${b.s}"><img src="/bia/${b.n}.jpg" alt="Bìa sách ${esc(b.t)}" width="391" height="620"></a><div><h3>${esc(b.t)}</h3>${b.a ? `<small>${esc(b.a)}</small>` : ""}<p>${esc(M.m[b.n])}</p><div class="day-nut"><a class="nut" href="/sach/${b.s}">Mở cuốn này</a><button class="nut phu" type="button" data-lai>Chơi lượt mới</button><button class="nut phu" type="button" data-khoe>Khoe</button></div></div></div>`;
+      const bia = $(".dau2-bia", san); if (!GIAM) { bia.animate([{ opacity: 0, transform: "scale(.7) rotate(-8deg)" }, { opacity: 1, transform: "none" }], { duration: 560, easing: "cubic-bezier(.34,1.46,.5,1)" }); noiVao($(".dau2-kq>div", san), 160) } setTimeout(() => vun(bia, 34), 260);
+      $("[data-lai]", san).onclick = choi; $("[data-khoe]", san).onclick = () => khoe(`Tám cuốn sách, bảy lượt chọn, mình giữ lại “${b.t}”. Bạn thử xem bạn giữ cuốn nào:`, "#chon-sach"); setTimeout(() => xetDau(D.sach), 1500);
+    };
+    const cap = phim => {
+      if (i >= ds.length) { ds = thang; thang = []; i = 0 } if (ds.length === 1) return xong(ds[0]);
+      const a = ds[i], b = ds[i + 1]; san.innerHTML = the(a, 0) + '<span class="dau2-hay" aria-hidden="true">hay</span>' + the(b, 1); hoi.textContent = HOI[luot]; vong.textContent = `Lượt ${luot + 1}/7`;
+      $$("img", cay).forEach(im => im.classList.toggle("d-dang", im.dataset.n === a.n || im.dataset.n === b.n)); const T = $$(".dau2-the", san);
+      if (!GIAM) T.forEach((t, k) => t.animate([{ opacity: 0, transform: `translateX(${k ? 44 : -44}px) rotate(${k ? 5 : -5}deg)` }, { opacity: 1, transform: "none" }], { duration: 460, delay: k * 70, easing: EM, fill: "backwards" }));
+      if (phim) T[0].focus({ preventScroll: true });
+      san.onclick = async e => {
+        const t = e.target.closest(".dau2-the"); if (!t || san.dataset.khoa) return; san.dataset.khoa = 1; const k = +t.dataset.k, duoc = k ? b : a, thua = k ? a : b, banPhim = e.detail === 0;
+        if (!luot) dem("dau-sach", "Chơi chọn một trong hai"); t.classList.add("duoc"); nho(thua.n).classList.add("rot"); $$("img", cay).forEach(im => im.classList.remove("d-dang"));
+        if (!GIAM) { t.animate([{ transform: "scale(1)" }, { transform: "scale(1.06)" }, { transform: "scale(1)" }], { duration: 420, easing: EM }); T[1 - k].animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: `translateY(64px) rotate(${k ? -9 : 9}deg)` }], { duration: 430, easing: "ease-in", fill: "forwards" }) }
+        await doi(540); delete san.dataset.khoa; thang.push(duoc); i += 2; luot++; cap(banPhim);
+      };
+    };
+    cap();
+  };
+  new IntersectionObserver(async (es, io) => { if (!es.some(e => e.isIntersecting)) return; io.disconnect(); try { [D, M] = await Promise.all([sach(), mocSach()]) } catch { hoi.textContent = "Mạng đang chập chờn. Bạn tải lại trang giúp Nam nhé."; return } choi() }, { rootMargin: "500px 0px" }).observe(dau2);
+}
+
+/* ================= TỦ SÁCH: đổi giữa xem bìa và xếp gáy lên kệ ================= */
+if (TRANG === "tu-sach") {
+  const luoi = $("#luoi"), nut = $$("[data-kieu]"), dat = g => { luoi.classList.toggle("gay", g); nut.forEach(b => b.setAttribute("aria-pressed", (b.dataset.kieu === "gay") === g)); X.kieuKe?.(g) };
+  if (luoi && nut.length) {
+    dat(kho.lay("dcnKe", "") === "gay");
+    nut.forEach(b => b.onclick = () => { const g = b.dataset.kieu === "gay"; if (g === luoi.classList.contains("gay")) return; kho.ghi("dcnKe", g ? "gay" : "bia"); X.doiLuoi ? X.doiLuoi(() => dat(g), luoi) : dat(g); dem("kieu-" + b.dataset.kieu, g ? "Xếp gáy lên kệ" : "Xem bìa") });
+  }
+  /* cuốn đang chờ: bấm trái tim một lần để báo Nam (đếm bằng GoatCounter, không kèm thông tin người bấm) */
+  const cho = $("#cho");
+  if (cho) {
+    const ds = new Set(kho.lay("dcnCho", [])); $$("[data-muon]", cho).forEach(b => { if (ds.has(b.dataset.muon)) b.setAttribute("aria-pressed", "true") });
+    cho.addEventListener("click", e => { const b = e.target.closest("[data-muon]"); if (!b || ds.has(b.dataset.muon)) return; ds.add(b.dataset.muon); kho.ghi("dcnCho", [...ds].slice(-120)); b.setAttribute("aria-pressed", "true"); dem("cho-" + b.dataset.muon, "Chờ: " + b.dataset.t); vun(b, 10); bao("Nam đã ghi nhận, cảm ơn bạn"); setTimeout(xetDau, 80) });
+  }
+}
+
+/* ================= TRANG MỘT CUỐN: đọc tiếp bài kể từ chỗ dừng lần trước ================= */
+const bai = TRANG === "sach" && $(".bai");
+if (bai) {
+  const slug = document.body.dataset.slug, noi = $(".noi", bai), p0 = kho.lay("dcnDoc", {})[slug], tiLe = () => { const r = bai.getBoundingClientRect(); return Math.min(1, Math.max(0, (innerHeight * .72 - r.top) / r.height)) };
+  if (p0 > .12 && p0 < .96) {
+    const n = document.createElement("button"); n.type = "button"; n.className = "doc-tiep"; n.innerHTML = `${ic("phai")}Đọc tiếp từ chỗ bạn dừng (khoảng ${Math.round(p0 * 100)}%)`; $("h2", bai).after(n);
+    n.onclick = () => { $(".mo", bai)?.click(); n.remove(); requestAnimationFrame(() => { const r = bai.getBoundingClientRect(); scrollTo({ top: scrollY + r.top + r.height * p0 - innerHeight * .72, behavior: GIAM ? "auto" : "smooth" }) }) };
+  }
+  let hen; addEventListener("scroll", () => { clearTimeout(hen); hen = setTimeout(() => {
+    if (noi.classList.contains("gap")) return; const p = tiLe(), d = kho.lay("dcnDoc", {}); if (p >= .96) { if (!(slug in d)) return; delete d[slug] } else if (p >= .12) d[slug] = +p.toFixed(2); else return;
+    const k = Object.keys(d); if (k.length > 40) delete d[k[0]]; kho.ghi("dcnDoc", d);
+  }, 500) }, { passive: true });
+}
+
+/* ---- phần có sẵn trong trang: hiện dần khi cuộn tới, dải câu mở đầu chỉ trôi khi đang trên màn hình ---- */
+hien($$(".lich,.dau2,.chay-m"));
+/* màn hình hẹp: khách đang ở tờ lịch hay trò chơi thì thẻ giới thiệu ở đáy tự cất xuống, để không che mất nút bấm */
+if ("IntersectionObserver" in window && matchMedia("(max-width:820px)").matches) {
+  const dang = new Set(), ne = new IntersectionObserver(es => {
+    for (const e of es) { if (e.isIntersecting) dang.add(e.target); else dang.delete(e.target) }
+    const o = $(".qc-duoi"); if (o) o.classList.toggle("ne-choi", dang.size > 0);
+  }, { threshold: .3 });
+  $$(".lich,.dau2,[data-doan]").forEach(x => ne.observe(x));
+}
+if (thay) $$(".chay-m").forEach(o => thay.observe(o));
+setTimeout(() => { xetDau(); if (CO_DAU && TRANG !== "so-dau" && daMo().length >= 5 && (TRANG === "" || TRANG === "tu-sach")) sach().then(d => xetDau(d.sach)).catch(() => { /* lần sau xét tiếp */ }) }, 700);
 })();
