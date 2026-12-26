@@ -4,6 +4,7 @@
      giayBay  — trang giấy bay và bụi sáng sau vòng sách đầu trang chủ (thay lớp bụi 2D của dong.js)
      vongXoay — hàng "Dạo một vòng tủ sách" thành một vòng sách kéo xoay được
      sachCam  — bìa sách ở trang một cuốn thành cuốn sách cầm xoay được
+     trangBa  — mặt trăng ở Phòng nghe thành một quả cầu có hố, có bóng, quay chậm, có hai đốm sáng bay quanh
    Mỗi cảnh chỉ vẽ khi đang nằm trên màn hình và thẻ đang mở. Máy vẽ chậm: hạ độ nét trước, vẫn chậm thì gỡ cảnh
    (phần phẳng bên dưới hiện lại) rồi báo cho choi.js để mời khách bật chế độ tối giản. */
 import * as T from "./three-r160.min.js";
@@ -30,8 +31,9 @@ function may(cho, lop, o = {}) {
   const vong = now => {
     khung = 0; if (!M.chay) return;
     const th = now - truoc; truoc = now;
-    /* đo 60 khung một lần (bỏ 24 khung đầu và những khung bị trình duyệt hãm): trung bình dưới 29 khung/giây là chậm */
-    if (!daDo && th < 250 && ++dem > 24) { tong += th; if (dem >= 84) { const tb = tong / 60; dem = 0; tong = 0; if (tb <= 34) daDo = true; else if (++xau === 1 && M.net > 1) { M.net = 1; co() } else if (xau >= 3) { M.hu(true); return } } }
+    /* đo 60 khung một lần (bỏ 24 khung đầu và những khung bị trình duyệt hãm): trung bình dưới 29 khung/giây là chậm.
+       Khung vẽ nhỏ (giuNet: cuốn sách cầm xoay, mặt trăng) thì không hạ độ nét, vì hạ cũng chẳng nhẹ hơn mà hình lại nhòe. */
+    if (!daDo && th < 250 && ++dem > 24) { tong += th; if (dem >= 84) { const tb = tong / 60; dem = 0; tong = 0; if (tb <= 34) daDo = true; else if (++xau === 1 && M.net > 1 && !o.giuNet) { M.net = 1; co() } else if (xau >= 3) { M.hu(true); return } } }
     try { M.ve(Math.min(.05, th / 1000), now / 1000); R.render(M.canh, M.cam) } catch { M.hu(); return }
     khung = requestAnimationFrame(vong);
   };
@@ -194,7 +196,7 @@ export function vongXoay(hang, o = {}) {
 /* ================= 3. CUỐN SÁCH CẦM XOAY ĐƯỢC ở trang một cuốn ================= */
 export function sachCam(el, o = {}) {
   const img = el.querySelector("img"); if (!img || !el.clientWidth) return null;
-  const RONG = 1.9, CAO = 1.34, M = may(el, "s3c", { dpr: 2, rong: RONG, cao: CAO, cham: o.cham }); if (!M) return null;
+  const RONG = 1.9, CAO = 1.34, M = may(el, "s3c", { dpr: 2, rong: RONG, cao: CAO, cham: o.cham, giuNet: true }); if (!M) return null;
   const cv = M.cv, canh = M.canh = new T.Scene(), cam = M.cam = new T.PerspectiveCamera(26, 1, .5, 30), g = new T.Group(), CHUOT = matchMedia("(hover:hover) and (pointer:fine)").matches; canh.add(g);
   const troi = new T.HemisphereLight(0xffffff, 0xeadff0, 2.2), den = new T.DirectionalLight(0xfff3e2, 1.8), vien = new T.DirectionalLight(0xffdfe6, .8); den.position.set(-.7, .9, 1.5); vien.position.set(1.3, .3, -.6); canh.add(troi, den, vien);
   M.khiNen = () => { troi.intensity = toi() ? 1.5 : 2.2; den.intensity = toi() ? 1.4 : 1.8 }; M.khiNen();
@@ -228,5 +230,44 @@ export function sachCam(el, o = {}) {
     const b = new T.Mesh(new T.PlaneGeometry(1.75, Hs * 1.55), new T.MeshBasicMaterial({ map: M.hv(bc), transparent: true, depthWrite: false, opacity: toi() ? .5 : .34 })); b.position.set(.1, -.1, -.42); canh.add(b);
     el.classList.add("co3d"); el.append(cv); M.mo();
   }).catch(() => M.hu());
+  return M;
+}
+
+/* ================= 4. MẶT TRĂNG ở Phòng nghe ================= */
+export function trangBa(svg, o = {}) {
+  /* khung đặt đúng chỗ ảnh trăng phẳng: mượn luôn lớp .mat-trang để ăn luật vị trí, kích cỡ có sẵn (kể cả trên điện thoại) */
+  const khung = document.createElement("span"); khung.className = "mat-trang trang3"; khung.setAttribute("aria-hidden", "true"); svg.after(khung);
+  const M = khung.clientWidth ? may(khung, "", { dpr: 2, cham: o.cham, giuNet: true }) : null; if (!M) { khung.remove(); return null }
+  const canh = M.canh = new T.Scene(), cam = M.cam = new T.OrthographicCamera(-1, 1, 1, -1, .1, 10), g = new T.Group(); cam.position.z = 4; canh.add(g);
+  /* mặt trăng tự vẽ: nền kem, mảng sẫm loang, hố có vành sáng; một tấm xám đi kèm để mặt cầu gồ ghề thật khi ánh sáng lướt qua */
+  const rd = gieo(612), [c, x] = tam(512, 256), [cb, xb] = tam(512, 256);
+  x.fillStyle = "#ffe9cf"; x.fillRect(0, 0, 512, 256); xb.fillStyle = "#808080"; xb.fillRect(0, 0, 512, 256);
+  const lap = ve => { for (const dx of [-512, 0, 512]) { x.save(); xb.save(); x.translate(dx, 0); xb.translate(dx, 0); ve(); x.restore(); xb.restore() } };
+  for (let i = 0; i < 11; i++) { const px = rd() * 512, py = 40 + rd() * 176, r = 26 + rd() * 52; lap(() => { const k = x.createRadialGradient(px, py, r * .15, px, py, r); k.addColorStop(0, "rgba(222,176,134,.62)"); k.addColorStop(1, "rgba(222,176,134,0)"); x.fillStyle = k; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill() }) }
+  for (let i = 0; i < 54; i++) {
+    const px = rd() * 512, py = 18 + rd() * 220, r = 2.5 + rd() * rd() * 15;
+    lap(() => {
+      x.fillStyle = "rgba(205,160,120,.5)"; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill(); x.strokeStyle = "rgba(255,250,240,.75)"; x.lineWidth = Math.max(1, r * .18); x.beginPath(); x.arc(px, py, r, 0, 7); x.stroke();
+      const k = xb.createRadialGradient(px, py, 0, px, py, r * 1.25); k.addColorStop(0, "#4a4a4a"); k.addColorStop(.72, "#5c5c5c"); k.addColorStop(.86, "#b4b4b4"); k.addColorStop(1, "rgba(128,128,128,0)"); xb.fillStyle = k; xb.beginPath(); xb.arc(px, py, r * 1.25, 0, 7); xb.fill();
+    });
+  }
+  for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(${rd() < .5 ? "255,255,255" : "190,150,110"},${.05 + rd() * .09})`; x.fillRect(rd() * 512, rd() * 256, 1.5, 1.5) }
+  const da = M.hv(c, true), go = new T.CanvasTexture(cb); go.wrapS = T.RepeatWrapping;
+  const BK = .37, cau = new T.Mesh(new T.SphereGeometry(BK, 56, 36), new T.MeshStandardMaterial({ map: da, bumpMap: go, bumpScale: 1.7, roughness: 1, metalness: 0, emissive: 0xffe2c0, emissiveMap: da, emissiveIntensity: .1 }));
+  cau.rotation.z = .21; g.add(cau);
+  const nang = new T.DirectionalLight(0xfff3e0, 3.1), dem_ = new T.AmbientLight(0x8a6aa8, .75); nang.position.set(-1.15, .72, 1.2); canh.add(nang, dem_);
+  /* hai đốm sáng bay quanh trăng: lúc khuất sau, lúc vòng ra trước */
+  const dom = [0, 1].map(i => { const m = new T.Mesh(new T.SphereGeometry(i ? .016 : .022, 10, 8), new T.MeshBasicMaterial({ color: i ? 0xf4a48e : 0xfff3d6 })); g.add(m); return m });
+  let mx = 0, my = 0, phat = false, nhip = 0;
+  const chuot = e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5 }, batPhat = e => { if (e.target instanceof HTMLMediaElement) phat = !e.target.paused };
+  if (matchMedia("(hover:hover) and (pointer:fine)").matches) addEventListener("pointermove", chuot, { passive: true });
+  for (const k of ["play", "playing", "pause", "ended"]) document.addEventListener(k, batPhat, true);   // tiếng đang phát thì trăng "thở" theo (không đọc âm thanh, chỉ biết đang phát hay dừng)
+  M.ve = (dt, t) => {
+    cau.rotation.y = t * .07; cau.rotation.x += (my * .35 - cau.rotation.x) * Math.min(1, dt * 3); g.rotation.y += (mx * .5 - g.rotation.y) * Math.min(1, dt * 3);
+    nhip += ((phat ? 1 : 0) - nhip) * Math.min(1, dt * 2); const k = 1 + nhip * .028 * Math.sin(t * 2.4); cau.scale.setScalar(k); g.position.y = .02 * Math.sin(t * .8);
+    dom.forEach((m, i) => { const a = t * (i ? -.52 : .38) + i * 2.1, r = i ? .6 : .72, ng = i ? -.5 : .42; m.position.set(Math.cos(a) * r, Math.sin(a) * r * Math.sin(ng) * .55 + Math.sin(a * 2 + i) * .03, Math.sin(a) * r * Math.cos(ng)) });
+  };
+  M.khiHu = () => { svg.classList.remove("co3d"); removeEventListener("pointermove", chuot); for (const k of ["play", "playing", "pause", "ended"]) document.removeEventListener(k, batPhat, true); khung.remove() };
+  svg.classList.add("co3d"); khung.append(M.cv); M.mo();
   return M;
 }

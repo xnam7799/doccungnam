@@ -1137,12 +1137,34 @@ body:has(.dau.mo) .qc-duoi{display:none}  /* danh mục đang mở (điện tho�
 @media (prefers-reduced-motion:no-preference){.vx-ten.doi b,.vx-ten.doi small{animation:vx-len .42s var(--em) backwards}.vx-ten.doi small{animation-delay:.05s}@keyframes vx-len{from{opacity:0;transform:translateY(8px)}}}
 .vx-mt[hidden],.mt[hidden]{display:none}
 
-/* 3. bìa sách ở trang một cuốn (màn hình rộng): ảnh phẳng, máy đủ sức thì thành cuốn sách cầm xoay được */
-.bia3{display:none}
-@media (min-width:1000px){
-.bia3{display:block;float:right;position:relative;width:clamp(118px,10.5vw,146px);aspect-ratio:var(--r);margin:6px 8px 16px 40px;touch-action:pan-y}
+/* 3. bìa sách cạnh tên sách ở trang một cuốn: ảnh phẳng, máy đủ sức thì thành cuốn sách cầm xoay được.
+   Điện thoại, máy tính bảng: cuốn nhỏ, lề phải đủ rộng để khung vẽ (rộng 190% ô bìa) không tràn ra ngoài màn hình. */
+.bia3{display:block;float:right;position:relative;width:clamp(78px,20vw,112px);aspect-ratio:var(--r);margin:4px 30px 12px 14px;touch-action:pan-y}
 .bia3 img{display:block;width:100%;height:100%;object-fit:cover;border-radius:2px 5px 5px 2px;box-shadow:0 16px 24px -12px rgba(48,24,60,.55),0 1px 4px rgba(48,24,60,.22)}
 .bia3.co3d{cursor:grab}.bia3.co3d.keo{cursor:grabbing}
 .bia3.co3d img{visibility:hidden}
 .bia3 .s3c{position:absolute;left:50%;top:50%;width:190%;height:134%;max-width:none;translate:-50% -50%;pointer-events:none}
+@media (min-width:1000px){.bia3{width:clamp(118px,10.5vw,146px);margin:6px 34px 16px 40px}}
+.cuon-nen{overflow-x:clip}  /* chốt an toàn: khung vẽ của cuốn sách không bao giờ làm trang cuộn ngang */
+
+/* cuốn đang chờ (trang Tủ sách): thêm ảnh bìa nhỏ, trái tim "tôi đang chờ" sang bên phải */
+.cho ul{columns:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:2px 30px}
+.cho li{gap:14px;padding:8px 0}
+.cho li>span:nth-child(2){flex:1 1 auto;min-width:0;line-height:1.35}
+.cho li small{display:block}
+.cho li .muon{margin-left:0}
+.cho-bia{flex:none;display:grid;place-items:center;width:46px;aspect-ratio:var(--r,.685);border-radius:2px 4px 4px 2px;overflow:hidden;background:var(--nhat);color:var(--mo);box-shadow:0 6px 10px -6px rgba(48,24,60,.55),0 1px 2px rgba(48,24,60,.18)}
+.cho-bia img{display:block;width:100%;height:100%;object-fit:cover}
+.cho-bia.trong{box-shadow:none;border:1px dashed var(--vien)}.cho-bia .ic{width:19px;height:19px;opacity:.55}
+
+/* thẻ sách nghiêng theo chuột (dong.js gắn .ng và --nx, --ny) */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+/* cả cuốn (bìa đang hé mở + ruột giấy, xem dong.css) nghiêng theo chỗ con trỏ; ở kệ gáy sách thì luật .luoi.gay mạnh hơn nên không nghiêng */
+.sa .bia.ng .q{transform:perspective(700px) translateY(-6px) rotateY(calc(var(--nx,0)*20deg)) rotateX(calc(var(--ny,0)*-14deg));transition:transform .12s ease-out}
+.po .anh.ng{transform:perspective(760px) translateY(-4px) rotateY(calc(var(--nx,0)*13deg)) rotateX(calc(var(--ny,0)*-9deg));transition:transform .1s ease-out,box-shadow .22s}
 }
+
+/* mặt trăng 3D ở Phòng nghe (canh.js trangBa): khung mượn lớp .mat-trang để nằm đúng chỗ ảnh trăng phẳng; quầng sáng của ảnh phẳng giữ lại */
+.mat-trang.trang3{display:block}
+.mat-trang.trang3 canvas{display:block;width:100%;height:100%}
+svg.mat-trang.co3d>circle:not(.den),svg.mat-trang.co3d>g{visibility:hidden}

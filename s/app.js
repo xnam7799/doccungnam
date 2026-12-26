@@ -532,6 +532,17 @@ X.doiLuoi = (lam, luoi) => {
 };
 document.addEventListener("dcn:ve", e => { danhDau(e.detail.g); hien($$(".sa", e.detail.g).slice(e.detail.tu || 0)) });
 
+/* ---- thẻ sách nghiêng theo chuột như đang cầm cuốn sách lên xem (chỉ máy có chuột; --nx, --ny chạy từ -0,5 tới 0,5) ---- */
+if (CHUOT && !GIAM) {
+  let dang = null;
+  const bo = () => { if (dang) { dang.classList.remove("ng"); dang.style.removeProperty("--nx"); dang.style.removeProperty("--ny"); dang = null } };
+  document.addEventListener("pointermove", e => {
+    const a = e.target.closest ? e.target.closest(".sa .bia,.po .anh") : null; if (a !== dang) bo(); if (!a) return;
+    const r = a.getBoundingClientRect(); dang = a; a.classList.add("ng"); a.style.setProperty("--nx", ((e.clientX - r.left) / r.width - .5).toFixed(3)); a.style.setProperty("--ny", ((e.clientY - r.top) / r.height - .5).toFixed(3));
+  }, { passive: true });
+  document.documentElement.addEventListener("pointerleave", bo);
+}
+
 /* ---- áp cho phần đã có sẵn trong trang ---- */
 danhDau(document); hien($$(".hang>.po,.hang>.sa,.muc .dau-muc,.tt>a,.ba>.o,.theo,.doan,.rieng .o-luoi>div,.rieng .lesson,.rieng .mode,.rieng .faq>div,.rieng .note,.bang-dk"));
 if (thay) $$(".tt,.dai-nghe,.nghe-bao").forEach(o => thay.observe(o));
@@ -742,6 +753,7 @@ if (!GIAM && window.WebGL2RenderingContext && !(navigator.connection && navigato
     khiGan($(".hero"), () => canh().then(m => { if (m.giayBay($(".hero"), { cham: moiGon })) $(".hero .bui")?.remove() }));
     khiGan($("#vong-xoay"), () => canh().then(m => m.vongXoay($("#vong-xoay"), { cham: moiGon })), "420px");
     khiGan($("[data-s3]"), () => canh().then(m => m.sachCam($("[data-s3]"), { cham: moiGon })));
+    khiGan($("svg.mat-trang"), () => canh().then(m => m.trangBa($("svg.mat-trang"), { cham: moiGon })));
   };
   document.readyState === "complete" ? hen() : addEventListener("load", hen, { once: true });
 }
